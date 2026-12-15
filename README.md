@@ -3,7 +3,7 @@
 A Minecraft mod that gives the player inventory armor, clothing and accessory slots, with a choice of what the character
 shows.
 
-**In development.** Accessory slot definitions load and merge and plugins are found; there is no storage or screen yet.
+**In development.** Accessory slot definitions load and merge and plugins are found, and equipped items are stored; there is no screen yet.
 See `PLAN.md`.
 
 Build: NeoForge for Minecraft 26.2 (Java 25).

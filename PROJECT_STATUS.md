@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-14
-Summary: Accessory, armor and clothing slot mod; NeoForge 26.2 loads and merges slots and finds plugins; storage is next.
+Summary: Accessory, armor and clothing slot mod; NeoForge 26.2 loads slots, finds plugins and stores equipped items; sync and modifiers are next.
 Spend: none
 
 ## Foundation
@@ -13,7 +13,7 @@ Spend: none
 ## Core
 - [x] Datapack slot loading and deterministic merging (w:3)
 - [x] ServiceLoader plugin discovery with per-plugin error isolation (w:2)
-- [ ] Clothing and accessory storage, respawn and keepInventory (w:4)
+- [x] Clothing and accessory storage, respawn and keepInventory (w:4)
 - [ ] Networking and sync (w:4)
 - [ ] Attribute modifiers, equip events and ticking (w:3)
 - [~] Headless self test, to grow with each feature (w:2)

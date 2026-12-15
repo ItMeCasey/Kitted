@@ -42,6 +42,14 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
 - The global button leaves hidden parts hidden.
 - The screen requires Barely Core, for its widgets and glyphs.
 
+## Storage
+
+- One data attachment per player holds clothing, accessories and the visual mode mask. Armor stays in vanilla slots.
+- A death without keepInventory moves the stacks into the death drops (gravestone mods see them); Curse of Vanishing
+  destroys. The visual mode always carries over.
+- On login and datapack reload, a stack whose slot is gone or smaller, or whose item left the slot's tag, goes back to
+  the player's inventory.
+
 ## Merging
 
 Every pack's copy of `data/<ns>/accessory_slots/<name>.json` is read, so mods and datapacks add to a slot; they do not

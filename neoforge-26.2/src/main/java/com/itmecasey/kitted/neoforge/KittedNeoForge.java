@@ -12,12 +12,14 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 
-/** Entry point. Storage, networking and the screen are still to come. */
+/** Entry point. Sync, the screen and rendering are still to come. */
 @Mod(KittedNeoForge.ID)
 public final class KittedNeoForge {
     public static final String ID = "kitted";
 
     public KittedNeoForge(IEventBus modBus) {
+        KittedAttachments.TYPES.register(modBus);
+        StorageEvents.register();
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(PluginLoader::load));
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(PluginLoader::loadClient));

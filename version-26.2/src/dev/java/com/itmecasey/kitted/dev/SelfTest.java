@@ -39,6 +39,9 @@ public final class SelfTest {
                 && find("kitted:ring").priority() == 70);
         check("only the tagged slot shows", SlotRegistry.visible().stream().map(SlotType::id).toList()
                 .equals(List.of("kitted:ring")));
+    }
+
+    public static void done() {
         LOGGER.info("SELFTEST DONE failures={}", failures);
     }
 
@@ -71,7 +74,7 @@ public final class SelfTest {
         return SlotRegistry.all().stream().filter(slot -> slot.id().equals(id)).findFirst().orElse(null);
     }
 
-    private static void check(String name, boolean ok) {
+    public static void check(String name, boolean ok) {
         if (ok) {
             LOGGER.info("SELFTEST PASS {}", name);
         } else {
