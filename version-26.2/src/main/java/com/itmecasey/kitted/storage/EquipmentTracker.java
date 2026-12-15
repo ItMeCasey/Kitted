@@ -9,6 +9,7 @@ import com.itmecasey.kitted.api.AccessoryModifier;
 import com.itmecasey.kitted.api.IAccessoryItem;
 import com.itmecasey.kitted.api.SlotContext;
 import com.itmecasey.kitted.plugin.BehaviorRegistry;
+import com.itmecasey.kitted.script.ScriptHooks;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -48,6 +49,7 @@ public final class EquipmentTracker {
 
     private final Map<Position, Seen> seen = new TreeMap<>();
     private boolean started;
+    private int scriptRevision;
 
     /** Recomputes every modifier at the next update, without equip events. For datapack reloads. */
     public void invalidate() {
@@ -56,6 +58,10 @@ public final class EquipmentTracker {
 
     /** True if anything changed since the last update, so that clients need the new state. */
     public boolean update(Player player, KittedInventory inventory) {
+        if (scriptRevision != ScriptHooks.revision()) {
+            scriptRevision = ScriptHooks.revision();
+            invalidate();
+        }
         TreeMap<Position, ItemStack> current = new TreeMap<>();
         seen.keySet().forEach(position -> current.put(position, inventory.get(position.slotId(), position.index())));
         inventory.forEach((slotId, index, stack) -> current.put(new Position(slotId, index), stack));
@@ -86,8 +92,15 @@ public final class EquipmentTracker {
 
             if (events && swapped) {
                 SlotContext context = new SlotContext(player, position.slotId(), position.index());
-                if (!before.isEmpty()) BehaviorRegistry.get(before).ifPresent(behavior -> behavior.onUnequip(before, context));
-                if (!stack.isEmpty()) BehaviorRegistry.get(stack).ifPresent(behavior -> behavior.onEquip(stack, context));
+                String slot = position.slotId().toString();
+                if (!before.isEmpty()) {
+                    BehaviorRegistry.get(before).ifPresent(behavior -> behavior.onUnequip(before, context));
+                    ScriptHooks.fire("unequip", player, slot, position.index(), before);
+                }
+                if (!stack.isEmpty()) {
+                    BehaviorRegistry.get(stack).ifPresent(behavior -> behavior.onEquip(stack, context));
+                    ScriptHooks.fire("equip", player, slot, position.index(), stack);
+                }
             }
         }
         return changed;
@@ -98,6 +111,10 @@ public final class EquipmentTracker {
         List<Runnable> ticks = new ArrayList<>();
         inventory.forEach((slotId, index, stack) -> BehaviorRegistry.get(stack).ifPresent(
                 behavior -> ticks.add(() -> behavior.accessoryTick(stack, new SlotContext(player, slotId, index)))));
+        if (ScriptHooks.listens("tick")) {
+            inventory.forEach((slotId, index, stack) -> ticks.add(
+                    () -> ScriptHooks.fire("tick", player, slotId.toString(), index, stack)));
+        }
         // Run afterwards, so that a behavior may move or remove stacks.
         ticks.forEach(Runnable::run);
     }
@@ -111,11 +128,14 @@ public final class EquipmentTracker {
     }
 
     private static void addModifiers(Player player, Position position, ItemStack stack, Seen entry) {
+        List<AccessoryModifier> modifiers = new ArrayList<>(ScriptHooks.modifiers(stack));
         IAccessoryItem behavior = BehaviorRegistry.get(stack).orElse(null);
-        if (behavior == null) return;
-        SlotContext context = new SlotContext(player, position.slotId(), position.index());
+        if (behavior != null) {
+            SlotContext context = new SlotContext(player, position.slotId(), position.index());
+            modifiers.addAll(behavior.getAttributeModifiers(stack, context));
+        }
         Identifier item = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        for (AccessoryModifier modifier : behavior.getAttributeModifiers(stack, context)) {
+        for (AccessoryModifier modifier : modifiers) {
             Identifier id = Identifier.tryBuild("kitted", String.join("/", "accessory", position.slotId().getNamespace(),
                     position.slotId().getPath(), Integer.toString(position.index()), item.getNamespace(), item.getPath(),
                     modifier.name()));

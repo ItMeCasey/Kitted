@@ -1,5 +1,6 @@
 package com.itmecasey.kitted.neoforge;
 
+import com.itmecasey.kitted.menu.KittedMenu;
 import com.itmecasey.kitted.net.SlotsPayload;
 import com.itmecasey.kitted.slot.SlotRegistry;
 import com.itmecasey.kitted.storage.EquipmentTracker;
@@ -24,6 +25,8 @@ public final class StorageEvents {
     static void register() {
         // Login and datapack reload, both after tags are loaded.
         NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.getRelevantPlayers().forEach(player -> {
+            // An open menu was built for the old slots.
+            if (player.containerMenu instanceof KittedMenu) player.closeContainer();
             PacketDistributor.sendToPlayer(player, new SlotsPayload(SlotRegistry.all()));
             reclaim(player);
             // Tags, and with them behaviors, may have changed.

@@ -15,13 +15,15 @@ import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** The server's merged accessory slots: datapack definitions plus plugin definitions. */
+/** The server's merged accessory slots: datapack, plugin and script definitions. */
 public final class SlotRegistry {
     private static final Logger LOGGER = LoggerFactory.getLogger("Kitted");
     private static final Set<String> CLOTHING = Arrays.stream(BodyPart.values())
             .map(BodyPart::clothingSlotId).collect(Collectors.toUnmodifiableSet());
 
     private static volatile List<SlotDefinition> pluginDefinitions = List.of();
+    private static volatile List<SlotDefinition> scriptDefinitions = List.of();
+    private static volatile List<SlotDefinition> datapackDefinitions = List.of();
     private static volatile List<SlotType> slots = List.of();
     private static volatile List<SlotType> clientSlots = List.of();
 
@@ -32,17 +34,28 @@ public final class SlotRegistry {
         pluginDefinitions = List.copyOf(definitions);
     }
 
+    public static void setScriptDefinitions(Collection<SlotDefinition> definitions) {
+        scriptDefinitions = List.copyOf(definitions);
+        merge();
+    }
+
     /** Called on each datapack load. */
-    public static void load(Collection<SlotDefinition> datapackDefinitions) {
+    public static void load(Collection<SlotDefinition> definitions) {
+        datapackDefinitions = List.copyOf(definitions);
+        merge();
+        LOGGER.info("Loaded {} accessory slots", slots.size());
+    }
+
+    private static synchronized void merge() {
         List<SlotDefinition> all = new ArrayList<>(datapackDefinitions);
         all.addAll(pluginDefinitions);
+        all.addAll(scriptDefinitions);
         all.removeIf(definition -> {
             boolean reserved = CLOTHING.contains(definition.id());
             if (reserved) LOGGER.warn("{} defines {}, which is a clothing slot; ignored", definition.source(), definition.id());
             return reserved;
         });
         slots = SlotMerger.merge(all);
-        LOGGER.info("Loaded {} accessory slots", slots.size());
     }
 
     public static List<SlotType> all() {
