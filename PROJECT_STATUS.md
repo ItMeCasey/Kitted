@@ -23,7 +23,7 @@ Spend: none
 - [x] Popover with glyph, eye buttons, global button and scrolling grid (w:5)
 - [x] Armor, clothing and hidden rendering (w:4)
 - [x] Accessory render layer (w:3)
-- [~] Eye, clothing and accessory slot icons for Barely Core: drafted, not yet in Core (w:2)
+- [x] Eye, clothing and accessory slot icons from Barely Core 2026.12.3 (w:2)
 
 ## Compatibility and scripting
 - [x] ModJS global, events, types and docs (w:3)

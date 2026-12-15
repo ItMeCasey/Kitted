@@ -227,9 +227,19 @@ public final class Popover {
         if (sprite != null && minecraft.getResourceManager()
                 .getResource(sprite.withPath(path -> "textures/gui/sprites/" + path + ".png")).isPresent()) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16);
-        } else if (icon.equals(KittedSlots.CLOTHING_ICON)) {
-            canvas.glyphIn(Glyph.ITEMS, x, y, 16, 16, canvas.color(Theme.Color.TEXT_MUTED));
+        } else {
+            canvas.glyphIn(emptyGlyph(icon), x, y, 16, 16, canvas.color(Theme.Color.TEXT_MUTED));
         }
+    }
+
+    /**
+     * What an empty place shows when its icon is not a sprite: the clothing shirt, or the Core glyph named like the last
+     * part of the icon id ({@code kitted:slot/ring} is the ring), or the cut gem.
+     */
+    private static Glyph emptyGlyph(String icon) {
+        if (icon.equals(KittedSlots.CLOTHING_ICON)) return Glyph.SHIRT;
+        String name = icon.substring(icon.lastIndexOf('/') + 1);
+        return Glyph.ATLAS.contains(name) ? Glyph.named(name) : Glyph.ACCESSORY;
     }
 
     private void scrollBar(Canvas canvas) {
@@ -311,9 +321,9 @@ public final class Popover {
 
     private static Glyph glyph(VisualMode mode) {
         return switch (mode) {
-            case ARMOR -> Glyph.MODE_OPEN;
-            case CLOTHING -> Glyph.ITEMS;
-            case HIDDEN -> Glyph.MODE_BLOCKED;
+            case ARMOR -> Glyph.HELMET;
+            case CLOTHING -> Glyph.SHIRT;
+            case HIDDEN -> Glyph.EYE_OFF;
         };
     }
 

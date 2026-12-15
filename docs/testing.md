@@ -1,6 +1,6 @@
 # Testing
 
-State on 2026-12-15, NeoForge 26.2.0.93, Barely Core 2026.12.1.
+State on 2026-12-15, NeoForge 26.2.0.93, Barely Core 2026.12.3.
 
 ## Automated
 
