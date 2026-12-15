@@ -8,7 +8,7 @@ Writes `matrix=<json>`, `any=true|false` and `count=<n>` to $GITHUB_OUTPUT (and 
 How the layers share code (confirmed in neoforge-26.2/build.gradle):
   common/                  compiled into every layer
   kitted-api/              compiled into every layer, and built as its own jar
-  version-<mc>/            compiled into the layers of that Minecraft version
+  version-<mc>/            compiled into the layers of that Minecraft version (version-26: every 26.x layer)
   neoforge-<mc>/, forge-<mc>/   the layer itself
 Docs, branding, wiki, curseforge, scripts (development tools no job runs), .github and the root's documents never end up in a
 jar, so they select nothing. A path that matches no rule selects every layer, and so does a diff that cannot be computed.
@@ -20,7 +20,7 @@ import re
 import subprocess
 
 # (layer folder, Java version). The other Minecraft versions are added here when they exist.
-ALL = [("neoforge-26.2", 25), ("forge-26.2", 25)]
+ALL = [("neoforge-26.2", 25), ("forge-26.2", 25), ("neoforge-26.3", 25), ("forge-26.3", 25)]
 LAYERS = [layer for layer, _ in ALL]
 ZERO = "0" * 40
 IGNORED_DIRS = {"docs", "wiki", "branding", "curseforge", "scripts", "dist", "logs", "runs", "run", ".github"}
@@ -41,7 +41,9 @@ def select(path):
         return set(LAYERS)
     m = re.match(r"^version-([^/]+)/", p)
     if m:
-        return {layer for layer in LAYERS if layer.endswith("-" + m.group(1))}
+        # version-26 is shared by every 26.x build; version-1.21.1 is for that version only.
+        want = m.group(1)
+        return {layer for layer in LAYERS if layer.endswith("-" + want) or (want == "26" and re.search(r"-26\.", layer))}
     if top in LAYERS:
         return {top}
     return None

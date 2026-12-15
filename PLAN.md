@@ -7,9 +7,9 @@ Mod id `kitted`, public API `kitted-api`, MIT. First target: NeoForge 26.2, then
 | Folder | Holds | May use |
 |---|---|---|
 | `kitted-api/common` | `SlotDefinition`, `MergePolicy` | Java only |
-| `kitted-api/version-26.2` | plugin, item, helper, tag and renderer interfaces | Minecraft (no loader, no mod internals) |
+| `kitted-api/version-26` | plugin, item, helper, tag and renderer interfaces | Minecraft (no loader, no mod internals) |
 | `common` | visual-mode mask, slot merge rules, the default slot files | Java only |
-| `version-26.2` | slot loading, plugin discovery, self test | Minecraft, no loader |
+| `version-26` | slot loading, plugin discovery, self test | Minecraft, no loader |
 | `neoforge-26.2` | the mod on NeoForge: loading, storage (data attachment), sync, the inventory menu mixin, popover wiring, render hooks | everything |
 | `forge-26.2` | the mod on Forge: the same wiring, storage in saved data keyed by player (Forge has no attachments), its own channel, render hooks by mixin | everything |
 

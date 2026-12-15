@@ -1,6 +1,6 @@
 # Testing
 
-State on 2026-12-15, NeoForge 26.2.0.93 and Forge 26.2 (65.1.6), Barely Core 2026.12.3. Every row below was run on both loaders unless it names a viewer or ModJS; JEI, REI and BEI client runs are NeoForge only.
+State on 2026-12-15, NeoForge 26.2.0.93 and Forge 26.2 (65.1.6), Barely Core 2026.12.4. Every row below was run on both loaders unless it names a viewer or ModJS; JEI, REI and BEI client runs are NeoForge only.
 
 ## Automated
 
