@@ -75,6 +75,8 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     modImplementation "com.itmecasey:barelycore:${minecraft_version}-fabric-${barelycore_version}"
+    // Barely Core carries this inside its jar; a dev run does not unpack it.
+    modLocalRuntime "teamreborn:energy:4.1.0"
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -138,4 +140,9 @@ if (project.hasProperty('devTools')) {
 // The self test adds a datapack to its world, so every run starts from a new one.
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     doFirst { delete layout.projectDirectory.dir('run/world') }
+}
+
+// The game runs on the Java it was made for, whatever Java runs Gradle.
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
