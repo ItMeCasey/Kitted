@@ -1,0 +1,110 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mod_version
+group = mod_group
+
+base {
+    archivesName = "${mod_id}-neoforge-mc${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets {
+    // kitted-api: its own source set, so it cannot see any class of the mod itself.
+    api {
+        java.srcDir '../kitted-api/common/src/main/java'
+        java.srcDir '../kitted-api/version-26.2/src/main/java'
+    }
+    main {
+        java.srcDir '../common/src/main/java'
+        compileClasspath += sourceSets.api.output
+        runtimeClasspath += sourceSets.api.output
+    }
+    test {
+        java.srcDir '../common/src/test/java'
+        compileClasspath += sourceSets.api.output
+        runtimeClasspath += sourceSets.api.output
+    }
+}
+
+neoForge {
+    version = neo_version
+    addModdingDependenciesTo(sourceSets.api)
+
+    runs {
+        configureEach {
+            gameDirectory = layout.projectDirectory.dir('run')
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.api)
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+        minecraft_version_range: minecraft_version_range,
+        neo_version_range: neo_version_range, loader_version_range: loader_version_range,
+        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+
+// The mod jar carries the API; kitted-api is also built on its own for other mods to compile against.
+tasks.named('jar') {
+    from sourceSets.api.output
+}
+
+var apiJar = tasks.register('apiJar', Jar) {
+    archiveBaseName = "${mod_id}-api-neoforge-mc${minecraft_version}"
+    from sourceSets.api.output
+}
+
+// The public API must not depend on a loader or on the mod's internals.
+var checkApiBoundary = tasks.register('checkApiBoundary') {
+    var sources = sourceSets.api.java.asFileTree
+    inputs.files sources
+    doLast {
+        var bad = sources.files.findAll {
+            it.text =~ /import\s+(static\s+)?(net\.neoforged|net\.minecraftforge|net\.fabricmc|org\.spongepowered|com\.itmecasey\.kitted\.(?!api\.))/
+        }
+        if (!bad.isEmpty()) throw new GradleException("kitted-api imports loader or mod internals: ${bad*.name}")
+    }
+}
+
+tasks.named('check') { dependsOn checkApiBoundary }
+tasks.named('assemble') { dependsOn apiJar }
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}

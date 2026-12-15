@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kitted accessory slot",
+  "description": "data/<namespace>/accessory_slots/<slot_id>.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Defaults to the file name." },
+    "size": { "type": "integer", "minimum": 0, "default": 1 },
+    "icon": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$", "default": "kitted:slot/generic" },
+    "priority": { "type": "integer", "default": 0 },
+    "merge_policy": { "enum": ["highest", "add"], "default": "highest" },
+    "max_size": { "type": "integer", "minimum": 1, "default": 16 }
+  }
+}
