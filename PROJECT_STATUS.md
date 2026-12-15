@@ -32,7 +32,8 @@ Spend: none
 
 ## Release
 - [ ] Play test by Casey (w:2)
-- [ ] GitHub repository, CI and issue templates (w:2)
+- [x] GitHub repository (w:1)
+- [~] CI build workflow written, not yet run on GitHub; issue templates not written (w:2)
 - [~] Branding, CurseForge description and project (w:3)
 - [ ] Wiki with Compatibility and Scripting pages (w:3)
 - [x] Command Center entry (w:1)
