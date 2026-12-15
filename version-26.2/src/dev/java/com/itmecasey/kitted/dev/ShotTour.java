@@ -1,5 +1,6 @@
-package com.itmecasey.kitted.neoforge.dev;
+package com.itmecasey.kitted.dev;
 
+import com.itmecasey.kitted.storage.KittedStore;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -11,7 +12,6 @@ import java.util.Map;
 
 import com.itmecasey.kitted.client.popover.Popover;
 import com.itmecasey.kitted.menu.KittedSlots;
-import com.itmecasey.kitted.neoforge.KittedAttachments;
 import com.itmecasey.kitted.storage.KittedInventory;
 import com.itmecasey.kitted.visual.BodyPart;
 import com.itmecasey.kitted.visual.VisualMode;
@@ -39,7 +39,6 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
-import net.neoforged.neoforge.client.ClientHooks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,7 +47,7 @@ import org.slf4j.LoggerFactory;
  * ones the mouse handler calls), and takes screenshots. Prints {@code KITTED-SHOTS PASS/FAIL} lines and ends with
  * {@code KITTED-SHOTS DONE failures=N}.
  */
-final class ShotTour {
+public final class ShotTour {
     private static final Logger LOG = LoggerFactory.getLogger("Kitted");
     private static final String WORLD = "kitted_tour";
 
@@ -64,7 +63,7 @@ final class ShotTour {
     private ShotTour() {
     }
 
-    static void tick() {
+    public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (!started) {
             if (mc.gui.overlay() != null || mc.gui.screen() == null || ++ready < 40) return;
@@ -166,15 +165,15 @@ final class ShotTour {
         then(40, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
         then(20, () -> shot(mc, "9_world_clothing_head_hidden"));
         then(10, () -> server(mc, player -> {
-            player.getData(KittedAttachments.INVENTORY).setVisualModeMask(VisualModeMask.DEFAULT);
-            player.syncData(KittedAttachments.INVENTORY);
+            KittedStore.of(player).setVisualModeMask(VisualModeMask.DEFAULT);
+            Dev.platform.sync(player);
         }));
         then(20, () -> shot(mc, "10_world_armor"));
         then(10, () -> server(mc, player -> {
             player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
-            KittedInventory inventory = player.getData(KittedAttachments.INVENTORY);
+            KittedInventory inventory = KittedStore.of(player);
             inventory.setVisualModeMask(VisualModeMask.with(0, BodyPart.CHEST, VisualMode.CLOTHING));
-            player.syncData(KittedAttachments.INVENTORY);
+            Dev.platform.sync(player);
         }));
         then(20, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         then(20, () -> shot(mc, "11_world_elytra_over_shirt"));
@@ -275,7 +274,7 @@ final class ShotTour {
     }
 
     static KittedInventory equipped(Minecraft mc) {
-        return mc.player.getData(KittedAttachments.INVENTORY);
+        return KittedStore.of(mc.player);
     }
 
     static VisualMode mode(Minecraft mc, BodyPart part) {
@@ -297,16 +296,8 @@ final class ShotTour {
 
     /** A left click at a screen point, through the same hooks the mouse handler calls. */
     static void click(Minecraft mc, int[] at, int modifiers) {
-        var screen = mc.gui.screen();
         MouseButtonEvent event = new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(0, modifiers));
-        if (!ClientHooks.onScreenMouseClickedPre(screen, event, false)) {
-            boolean handled = screen.mouseClicked(event, false);
-            ClientHooks.onScreenMouseClickedPost(screen, event, false, handled);
-        }
-        if (!ClientHooks.onScreenMouseReleasedPre(screen, event)) {
-            boolean handled = screen.mouseReleased(event);
-            ClientHooks.onScreenMouseReleasedPost(screen, event, handled);
-        }
+        Dev.client.click(mc.gui.screen(), event);
     }
 
     static void shot(Minecraft mc, String name) {

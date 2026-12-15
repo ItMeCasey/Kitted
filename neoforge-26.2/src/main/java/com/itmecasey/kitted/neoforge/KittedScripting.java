@@ -4,6 +4,7 @@ import com.itmecasey.kitted.script.KittedScriptApi;
 import com.itmecasey.kitted.script.KubeJsBridge;
 import com.itmecasey.kitted.script.ModJsBridge;
 import com.itmecasey.kitted.storage.KittedInventory;
+import com.itmecasey.kitted.storage.KittedStore;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.loading.FMLPaths;
 
@@ -12,7 +13,7 @@ public final class KittedScripting {
     private static final KittedScriptApi.Platform PLATFORM = new KittedScriptApi.Platform() {
         @Override
         public KittedInventory inventory(ServerPlayer player) {
-            return player.getData(KittedAttachments.INVENTORY);
+            return KittedStore.of(player);
         }
 
         @Override

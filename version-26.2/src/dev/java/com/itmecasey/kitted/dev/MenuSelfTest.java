@@ -1,12 +1,12 @@
-package com.itmecasey.kitted.neoforge.dev;
+package com.itmecasey.kitted.dev;
 
+import com.itmecasey.kitted.storage.KittedStore;
 import static com.itmecasey.kitted.dev.SelfTest.check;
 
 import java.util.UUID;
 
 import com.itmecasey.kitted.menu.KittedSlots;
 import com.itmecasey.kitted.menu.PopoverState;
-import com.itmecasey.kitted.neoforge.KittedAttachments;
 import com.itmecasey.kitted.storage.KittedInventory;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.registries.Registries;
@@ -20,7 +20,6 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 /**
  * The popover's slots in the vanilla inventory menu, on a real server, after the example datapack (three ring places for
@@ -36,9 +35,8 @@ final class MenuSelfTest {
     }
 
     static void run(MinecraftServer server) {
-        ServerPlayer player = FakePlayerFactory.get(server.overworld(),
-                new GameProfile(UUID.nameUUIDFromBytes("menu".getBytes()), "menu"));
-        KittedInventory equipped = player.getData(KittedAttachments.INVENTORY);
+        ServerPlayer player = Dev.platform.fakePlayer(server, "menu");
+        KittedInventory equipped = KittedStore.of(player);
         InventoryMenu menu = player.inventoryMenu;
 
         check("vanilla's 46 slots are where they were and ours follow",

@@ -1,16 +1,17 @@
-package com.itmecasey.kitted.neoforge.dev;
+package com.itmecasey.kitted.dev;
 
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.check;
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.click;
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.create;
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.equipped;
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.mode;
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.popover;
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.screen;
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.server;
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.shot;
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.then;
-import static com.itmecasey.kitted.neoforge.dev.ShotTour.vanillaSlot;
+import com.itmecasey.kitted.storage.KittedStore;
+import static com.itmecasey.kitted.dev.ShotTour.check;
+import static com.itmecasey.kitted.dev.ShotTour.click;
+import static com.itmecasey.kitted.dev.ShotTour.create;
+import static com.itmecasey.kitted.dev.ShotTour.equipped;
+import static com.itmecasey.kitted.dev.ShotTour.mode;
+import static com.itmecasey.kitted.dev.ShotTour.popover;
+import static com.itmecasey.kitted.dev.ShotTour.screen;
+import static com.itmecasey.kitted.dev.ShotTour.server;
+import static com.itmecasey.kitted.dev.ShotTour.shot;
+import static com.itmecasey.kitted.dev.ShotTour.then;
+import static com.itmecasey.kitted.dev.ShotTour.vanillaSlot;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -20,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.itmecasey.kitted.menu.KittedSlots;
-import com.itmecasey.kitted.neoforge.KittedAttachments;
 import com.itmecasey.kitted.visual.BodyPart;
 import com.itmecasey.kitted.visual.VisualMode;
 import com.itmecasey.kitted.visual.VisualModeMask;
@@ -286,14 +286,14 @@ final class PlayScript {
 
     /** Puts the starting kit on, as the player would have after the clicks above. */
     private static void dress(ServerPlayer player) {
-        var inventory = player.getData(KittedAttachments.INVENTORY);
+        var inventory = KittedStore.of(player);
         inventory.set(RING, 0, new ItemStack(Items.GOLD_NUGGET));
         inventory.set(TRINKET, 0, new ItemStack(Items.STICK));
         inventory.set(Identifier.parse("kitted:clothing_chest"), 0, new ItemStack(Items.LEATHER_CHESTPLATE));
         inventory.set(Identifier.parse("kitted:clothing_legs"), 0, new ItemStack(Items.LEATHER_LEGGINGS));
         inventory.setVisualModeMask(VisualModeMask.with(VisualModeMask.with(0, BodyPart.CHEST, VisualMode.CLOTHING),
                 BodyPart.HEAD, VisualMode.HIDDEN));
-        player.syncData(KittedAttachments.INVENTORY);
+        Dev.platform.sync(player);
     }
 
     private static void write(Path folder, String name, String item) throws IOException {

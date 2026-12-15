@@ -1,5 +1,6 @@
-package com.itmecasey.kitted.neoforge.dev;
+package com.itmecasey.kitted.dev;
 
+import com.itmecasey.kitted.storage.KittedStore;
 import static com.itmecasey.kitted.dev.SelfTest.check;
 
 import java.io.IOException;
@@ -11,9 +12,6 @@ import java.util.List;
 import java.util.UUID;
 
 import com.itmecasey.kitted.menu.KittedSlots;
-import com.itmecasey.kitted.neoforge.KittedAttachments;
-import com.itmecasey.kitted.neoforge.KittedNetwork;
-import com.itmecasey.kitted.neoforge.KittedScripting;
 import com.itmecasey.kitted.net.VisualTogglePayload;
 import com.itmecasey.kitted.script.KittedScriptApi;
 import com.itmecasey.kitted.slot.SlotRegistry;
@@ -23,10 +21,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * The script API on a real server. The Java part is what KubeJS calls; when ModJS is installed the same is also done from
@@ -45,11 +39,10 @@ final class ScriptSelfTest {
     }
 
     static void run(MinecraftServer server) {
-        KittedScriptApi api = KittedScripting.API;
-        ServerPlayer player = FakePlayerFactory.get(server.overworld(),
-                new GameProfile(UUID.nameUUIDFromBytes("script".getBytes()), "script"));
-        player.getData(KittedAttachments.INVENTORY);
-        EventHooks.firePlayerTickPost(player);
+        KittedScriptApi api = Dev.platform.scriptApi();
+        ServerPlayer player = Dev.platform.fakePlayer(server, "script");
+        KittedStore.of(player);
+        Dev.platform.tick(player);
         double base = player.getMaxHealth();
 
         List<String> seen = new ArrayList<>();
@@ -68,7 +61,7 @@ final class ScriptSelfTest {
         check("a script puts an item in a slot", api.setEquipped(player, "kitted_test:extra", 0, new ItemStack(Items.BONE))
                 && api.isEquipped(player, "minecraft:bone") && api.equipped(player, "kitted_test:extra").size() == 2
                 && !api.setEquipped(player, "kitted_test:extra", 2, new ItemStack(Items.BONE)));
-        EventHooks.firePlayerTickPost(player);
+        Dev.platform.tick(player);
         check("the equip event and a script modifier run, past a failing tick listener",
                 seen.contains("equip minecraft:bone kitted_test:extra") && player.getMaxHealth() == base + 2);
 
@@ -79,36 +72,36 @@ final class ScriptSelfTest {
         });
         check("can_equip can refuse", !ring.mayPlace(new ItemStack(Items.GOLD_NUGGET)));
 
-        KittedNetwork.toggle(player, new VisualTogglePayload(1));
+        Dev.platform.toggle(player, new VisualTogglePayload(1));
         check("the visual event and reads follow the toggle", seen.contains("visual kitted:clothing_chest")
                 && api.visualMode(player, "chest").equals("clothing"));
         api.setVisualMode(player, "chest", "armor");
         check("a script sets the visual mode", api.visualMode(player, "chest").equals("armor"));
 
         api.setEquipped(player, "kitted_test:extra", 0, ItemStack.EMPTY);
-        EventHooks.firePlayerTickPost(player);
+        Dev.platform.tick(player);
         check("the unequip event runs and the modifier goes",
                 seen.contains("unequip minecraft:bone") && player.getMaxHealth() == base);
 
         api.clear();
         check("clearing drops the script's slot", !api.slots().contains("kitted_test:extra"));
 
-        if (ModList.get().isLoaded("modjs")) modjs(server, player, base);
+        if (Dev.platform.modLoaded("modjs")) modjs(server, player, base);
         else check("without ModJS the mod runs and no script slot appears",
                 api.slots().stream().noneMatch(slot -> slot.startsWith("kitted_js:")));
     }
 
     private static void modjs(MinecraftServer server, ServerPlayer player, double base) {
-        Path script = FMLPaths.GAMEDIR.get().resolve("modjs/server_scripts/kitted_selftest.js");
+        Path script = Dev.platform.gameDir().resolve("modjs/server_scripts/kitted_selftest.js");
         try {
             Files.createDirectories(script.getParent());
             Files.writeString(script, SCRIPT);
             reload(server);
             check("ModJS: a server script adds a slot", SlotRegistry.all().stream().anyMatch(s -> s.id().equals("kitted_js:token")));
-            KittedScripting.API.setEquipped(player, "kitted_js:token", 0, new ItemStack(Items.BLAZE_ROD));
-            EventHooks.firePlayerTickPost(player);
+            Dev.platform.scriptApi().setEquipped(player, "kitted_js:token", 0, new ItemStack(Items.BLAZE_ROD));
+            Dev.platform.tick(player);
             check("ModJS: the equip event and modifier run, past a throwing listener",
-                    KittedScripting.API.slots().contains("kitted_js:seen_equip") && player.getMaxHealth() == base + 6);
+                    Dev.platform.scriptApi().slots().contains("kitted_js:seen_equip") && player.getMaxHealth() == base + 6);
             Slot ring = player.inventoryMenu.slots.get(KittedSlots.START + KittedSlots.CLOTHING);
             check("ModJS: can_equip can refuse", !ring.mayPlace(new ItemStack(Items.GOLD_NUGGET)));
 
@@ -116,7 +109,7 @@ final class ScriptSelfTest {
             Files.delete(script);
             reload(server);
             check("ModJS: a reload drops what the removed script added",
-                    KittedScripting.API.slots().stream().noneMatch(slot -> slot.startsWith("kitted_js:")));
+                    Dev.platform.scriptApi().slots().stream().noneMatch(slot -> slot.startsWith("kitted_js:")));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

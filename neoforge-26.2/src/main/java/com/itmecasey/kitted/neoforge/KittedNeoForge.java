@@ -2,6 +2,7 @@ package com.itmecasey.kitted.neoforge;
 
 import com.itmecasey.kitted.neoforge.client.KittedNeoForgeClient;
 import com.itmecasey.kitted.plugin.PluginLoader;
+import com.itmecasey.kitted.storage.KittedStore;
 import com.itmecasey.kitted.slot.SlotReloader;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -21,6 +22,7 @@ public final class KittedNeoForge {
 
     public KittedNeoForge(IEventBus modBus, ModContainer container) {
         KittedAttachments.TYPES.register(modBus);
+        KittedStore.provider(player -> player.getData(KittedAttachments.INVENTORY));
         StorageEvents.register();
         KittedScripting.install();
         modBus.addListener(KittedNetwork::register);

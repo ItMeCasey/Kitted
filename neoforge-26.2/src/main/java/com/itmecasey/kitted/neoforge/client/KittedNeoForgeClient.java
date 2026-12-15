@@ -1,7 +1,5 @@
 package com.itmecasey.kitted.neoforge.client;
 
-import java.util.List;
-
 import com.itmecasey.kitted.client.ClientSettings;
 import com.itmecasey.kitted.client.KittedLayer;
 import com.itmecasey.kitted.client.KittedRenderData;
@@ -13,6 +11,7 @@ import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
@@ -44,7 +43,21 @@ public final class KittedNeoForgeClient {
     private KittedNeoForgeClient() {
     }
 
+    private static final net.minecraft.util.context.ContextKey<KittedRenderData.Extras> EXTRAS =
+            new net.minecraft.util.context.ContextKey<>(Identifier.fromNamespaceAndPath("kitted", "extras"));
+
     public static void register(IEventBus modBus, ModContainer container) {
+        KittedRenderData.access = new KittedRenderData.Access() {
+            @Override
+            public void set(AvatarRenderState state, KittedRenderData.Extras extras) {
+                state.setRenderData(EXTRAS, extras);
+            }
+
+            @Override
+            public KittedRenderData.Extras get(AvatarRenderState state) {
+                return state.getRenderData(EXTRAS);
+            }
+        };
         container.registerConfig(ModConfig.Type.CLIENT, CONFIG);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener((ModConfigEvent.Loading event) -> readConfig(event.getConfig()));
@@ -130,13 +143,10 @@ public final class KittedNeoForgeClient {
                 KittedInventory inventory = avatar instanceof Player player
                         ? player.getExistingData(KittedAttachments.INVENTORY).orElse(null) : null;
                 if (inventory == null) {
-                    state.setRenderData(KittedRenderData.ACCESSORIES, List.of());
-                    state.setRenderData(KittedRenderData.WINGS, null);
+                    KittedRenderData.clear(state);
                     return;
                 }
-                state.setRenderData(KittedRenderData.ACCESSORIES, KittedRenderData.accessories(inventory));
-                state.setRenderData(KittedRenderData.WINGS, KittedRenderData.applyVisualMode(inventory, avatar, state,
-                        Minecraft.getInstance().getItemModelResolver()));
+                KittedRenderData.extract(inventory, avatar, state, Minecraft.getInstance().getItemModelResolver());
             }
         });
     }

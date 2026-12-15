@@ -4,12 +4,8 @@ import com.itmecasey.kitted.menu.PopoverState;
 import com.itmecasey.kitted.net.PopoverPayload;
 import com.itmecasey.kitted.net.SlotsPayload;
 import com.itmecasey.kitted.net.VisualTogglePayload;
-import com.itmecasey.kitted.script.ScriptHooks;
 import com.itmecasey.kitted.slot.SlotRegistry;
-import com.itmecasey.kitted.storage.KittedInventory;
-import com.itmecasey.kitted.visual.BodyPart;
-import com.itmecasey.kitted.visual.VisualModeMask;
-import net.minecraft.world.item.ItemStack;
+import com.itmecasey.kitted.storage.StorageLogic;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -24,15 +20,9 @@ public final class KittedNetwork {
 
     /** Applies a toggle request, tells scripts which parts changed, and syncs. */
     public static void toggle(ServerPlayer player, VisualTogglePayload payload) {
-        KittedInventory inventory = player.getData(KittedAttachments.INVENTORY);
-        int before = inventory.visualModeMask();
-        if (!payload.apply(inventory)) return;
-        for (BodyPart part : BodyPart.values()) {
-            if (VisualModeMask.get(before, part) != VisualModeMask.get(inventory.visualModeMask(), part)) {
-                ScriptHooks.fire("visual", player, part.clothingSlotId(), 0, ItemStack.EMPTY);
-            }
-        }
-        if (player.connection != null) player.syncData(KittedAttachments.INVENTORY);
+        StorageLogic.toggle(player, payload, p -> {
+            if (p.connection != null) StorageEvents.sync(p);
+        });
     }
 
     static void register(RegisterPayloadHandlersEvent event) {
