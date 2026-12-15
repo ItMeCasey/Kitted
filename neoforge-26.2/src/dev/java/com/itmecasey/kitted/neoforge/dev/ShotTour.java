@@ -184,7 +184,7 @@ final class ShotTour {
         then(10, () -> shot(mc, "12_creative_button"));
         then(10, () -> {
             CreativeModeInventoryScreen creative = (CreativeModeInventoryScreen) mc.gui.screen();
-            MouseButtonEvent at = new MouseButtonEvent(creative.getGuiLeft() + creative.getXSize() + 10,
+            MouseButtonEvent at = new MouseButtonEvent(creative.getGuiLeft() - 10,
                     creative.getGuiTop() + 10, new MouseButtonInfo(0, 0));
             creative.mouseClicked(at, false);
             creative.mouseReleased(at);

@@ -118,10 +118,10 @@ public final class KittedNeoForgeClient {
         requestOpen();
     }
 
-    /** Creative keeps its inventory, so it gets a button to reach clothing and accessories. */
+    /** Creative keeps its inventory, so it gets a button to reach clothing and accessories. Left: viewers fill the right. */
     private static void onInit(ScreenEvent.Init.Post event) {
         if (!(event.getScreen() instanceof CreativeModeInventoryScreen screen)) return;
-        event.addListener(GlyphButton.plain(screen.getGuiLeft() + screen.getXSize() + 2, screen.getGuiTop() + 2, 16,
+        event.addListener(GlyphButton.plain(screen.getGuiLeft() - 18, screen.getGuiTop() + 2, 16,
                 Glyph.ITEMS, () -> false, KittedNeoForgeClient::requestOpen, Component.translatable("kitted.open")));
     }
 

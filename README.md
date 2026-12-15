@@ -1,24 +1,27 @@
 # Kitted
 
-A Minecraft mod that gives the player inventory armor, clothing and accessory slots, with a choice of what the character
-shows.
+A Minecraft mod that replaces the survival inventory with tabs for armor and clothing, accessories and crafting, with a
+choice of what the character shows.
 
-**In development.** Accessory slot definitions load and merge and plugins are found, equipped items are stored, synced and give their bonuses; there is no screen yet.
-See `PLAN.md`.
+NeoForge for Minecraft 26.2, Java 25. Requires Barely Core (from the private Maven: set `IMC_MAVEN_USER` and
+`IMC_MAVEN_PASSWORD` to build). Not released yet.
 
-Build: NeoForge for Minecraft 26.2 (Java 25).
+## Build and test
 
 ```
 cd neoforge-26.2
-./gradlew build
+./gradlew build                                   # unit tests; the jar and kitted-api land in build/libs
+./gradlew runGameTestServer -PdevTools            # server self test; passes when the log says SELFTEST DONE failures=0
+./gradlew runGameTestServer -PdevTools -PmodjsJar=<ModJS jar>
+python ../scripts/client_tour.py neoforge-26.2    # client test with screenshots; add --mods jei, rei or bei
 ```
 
-Headless self test (passes when the log says `SELFTEST DONE failures=0`; the exit code is not zero):
+The server test exits with a non-zero code even when it passes; read the log. On the studio PC run Gradle through the
+slot wrapper.
 
-```
-./gradlew runGameTestServer -PdevTools
-```
+## Docs
 
-The build writes the mod jar and `kitted-api` to `neoforge-26.2/build/libs/`.
+[For mod and pack makers](docs/api.md) · [Scripting](docs/scripting.md) · [Compatibility](docs/compatibility.md) ·
+[Testing](docs/testing.md) · [Plan and design](PLAN.md)
 
 MIT license.

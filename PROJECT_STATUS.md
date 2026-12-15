@@ -1,12 +1,12 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-14
-Summary: Accessory, armor and clothing slot mod; NeoForge 26.2 has slots, plugins, storage, sync and modifiers; the screen is next.
+Summary: Code is finished on NeoForge 26.2 and passes its server and client tests; it has not been played or released.
 Spend: none
 
 ## Foundation
 - [x] Project layout with NeoForge 26.2 module and kitted-api artifact (w:2)
-- [x] Public API draft (w:3)
+- [x] Public API (w:3)
 - [x] Visual-mode mask with unit tests (w:1)
 - [x] Accessory slot JSON schema and sample datapack (w:1)
 
@@ -14,24 +14,26 @@ Spend: none
 - [x] Datapack slot loading and deterministic merging (w:3)
 - [x] ServiceLoader plugin discovery with per-plugin error isolation (w:2)
 - [x] Clothing and accessory storage, respawn and keepInventory (w:4)
-- [~] Networking and sync, not yet seen on a real client (w:4)
+- [~] Networking and sync, seen in singleplayer only (w:4)
 - [x] Attribute modifiers, equip events and ticking (w:3)
-- [~] Headless self test, to grow with each feature (w:2)
+- [x] Server self test and client test (w:3)
 
 ## Screen and rendering
-- [ ] Equipment tab with eye toggles and global toggle (w:5)
-- [ ] Accessories and Crafting tabs (w:4)
-- [ ] Armor, clothing and hidden render hook (w:4)
-- [ ] Accessory render layer (w:3)
+- [x] Equipment tab with eye toggles and global toggle (w:5)
+- [x] Accessories and Crafting tabs (w:4)
+- [x] Armor, clothing and hidden rendering (w:4)
+- [x] Accessory render layer (w:3)
+- [ ] Eye, clothing and accessory slot icons from Barely Core (w:2)
 
 ## Compatibility and scripting
-- [ ] ModJS global, events and docs (w:3)
-- [ ] KubeJS bridge (w:2)
-- [ ] BEI, JEI, REI and EMI (screen areas and information pages) (w:3)
+- [x] ModJS global, events, types and docs (w:3)
+- [~] KubeJS bridge, no 26.2 KubeJS to test against (w:2)
+- [~] JEI, REI and BEI loaded and tested; the "+" button not pressed (w:3)
 
 ## Release
+- [ ] Play test by Casey (w:2)
 - [ ] GitHub repository, CI and issue templates (w:2)
-- [ ] Branding, CurseForge description and project (w:3)
+- [~] Branding, CurseForge description and project (w:3)
 - [ ] Wiki with Compatibility and Scripting pages (w:3)
-- [ ] Command Center entry (w:1)
+- [x] Command Center entry (w:1)
 - [ ] Forge and other Minecraft versions (w:5)

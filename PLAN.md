@@ -17,19 +17,23 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
 
 ## Order of work
 
-1. Scaffold, API draft, slot schema, visual-mode mask. **Review here.**
-2. Slot loading and merging, tags, plugin discovery (each plugin in `try/catch`).
-3. Storage (data attachments), death and `keepInventory`, sync, attribute modifiers, headless self test.
-4. Equipment screen, then Accessories and Crafting tabs.
-5. Render hooks: visual mode and accessory layer.
-6. ModJS, then KubeJS; BEI, JEI, REI and EMI.
+1. Done on NeoForge 26.2: API, slots, plugins, storage, sync, screen, rendering, scripting, recipe viewers, tests.
+2. Next: play it, then release setup (icon, GitHub, CI, CurseForge, wiki).
+3. Then Forge and other Minecraft versions.
+
+## Screen
+
+- Our own menu, opened by the server in place of the survival inventory; creative gets a button. The recipe book stays.
+- The Crafting tab is the same 2x2 grid with room for the recipe book; it is not a 3x3 grid.
+- Barely Core 2026.12.1 has no eye, shirt or accessory glyphs. The buttons use stand-ins (ring arrows: armor, box:
+  clothing, barred circle: hidden), and empty accessory places are blank with the slot's name on hover. Replace them
+  when Core's atlas has the icons.
 
 ## Design notes
 
 - Armor stays in the vanilla equipment slots. Only clothing and accessories are Kitted's own storage.
-- In 26.2 armor is drawn from the render state (`headEquipment` and so on), so visual mode should swap those fields when the
-  state is extracted instead of patching `HumanoidArmorLayer`. That one hook also reaches the other layers that read them
-  (elytra wings, for example).
+- In 26.2 armor is drawn from the render state (`headEquipment` and so on), so visual mode swaps those fields in a
+  NeoForge render state modifier; there is no mixin. A worn elytra is kept aside and its wings drawn by our layer.
 - Accessory renderers get the render state, not the entity.
 
 ## Decisions (2026-12-14)
@@ -58,10 +62,8 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
 - Stacks and the visual mode use the attachment's sync (login, respawn, tracking, change). The mask travels with the
   stacks. A Forge build will need its own payloads for this. The slot list and the toggle request are payloads now.
 
-Known gaps:
-- Delivery to a real client has not been seen.
-- Health above the base maximum from an accessory is probably cut to the base maximum on login, because health is read
-  before the modifiers are back.
+The player's health is saved beside the equipment and given back on the first tick after a login, because the game
+reads it before the accessory modifiers are back. Untested areas are listed in `docs/testing.md`.
 
 ## Merging
 
