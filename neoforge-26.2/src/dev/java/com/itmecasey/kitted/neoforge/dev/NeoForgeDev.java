@@ -14,6 +14,8 @@ public final class NeoForgeDev {
             SelfTest.run(event.getServer());
             StorageSelfTest.run(event.getServer());
             TrackerSelfTest.run(event.getServer());
+            MenuSelfTest.run(event.getServer());
+            ScriptSelfTest.run(event.getServer());
             SelfTest.done();
             event.getServer().halt(false);
         });
