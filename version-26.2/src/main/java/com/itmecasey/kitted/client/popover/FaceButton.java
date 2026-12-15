@@ -27,10 +27,6 @@ final class FaceButton extends CoreButton {
         this.press = press;
     }
 
-    static FaceButton text(int width, int height, Supplier<Component> label, BooleanSupplier selected, Runnable press) {
-        return new FaceButton(width, height, label, null, selected, press);
-    }
-
     static FaceButton glyph(int size, Supplier<Glyph> glyph, Runnable press) {
         return new FaceButton(size, size, null, glyph, () -> false, press);
     }

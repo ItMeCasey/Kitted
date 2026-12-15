@@ -1,13 +1,13 @@
 # Compatibility
 
-Minecraft 26.2, NeoForge. Requires Barely Core.
+Minecraft 26.2, NeoForge and Forge. Requires Barely Core.
 
 | Mod | What works together | 
 |---|---|
 | ModJS | the `Kitted` global ([scripting](scripting.md)) |
 | KubeJS | the same object through a helper script; no 26.2 KubeJS build found |
-| JEI, and BEI through its JEI bridge | the item list stays clear of the popover |
-| REI | the item list stays clear of the popover |
+| JEI, and BEI through its JEI bridge | the item list stays clear of the popover (NeoForge; on Forge it compiles against JEI but has not run with it) |
+| REI | the item list stays clear of the popover (NeoForge; there is no Forge 26.2 build) |
 | EMI | no 26.2 build |
 | SMWTI, Jade | nothing to show: Kitted adds no blocks or entities |
 | Gravestone mods | Kitted's items are in the death drops, so they are collected with the rest |

@@ -136,7 +136,7 @@ public final class ShotTour {
         // A click on the popover's own background must not drop what is held.
         then(10, () -> {
             screen(mc).getMenu().setCarried(new ItemStack(Items.DIRT));
-            int[] spot = {popover().left() + 40, screen(mc).getTopPos() + 100};
+            int[] spot = {popover().left() + 40, screen(mc).topPos + 100};
             click(mc, spot);
         });
         then(10, () -> {
@@ -151,12 +151,12 @@ public final class ShotTour {
         // The recipe book moves the vanilla panel; the popover gets out of its way.
         then(10, () -> {
             int before = popover().left();
-            click(mc, new int[] {screen(mc).getLeftPos() + 104 + 10, screen(mc).height / 2 - 22 + 9});
+            click(mc, new int[] {screen(mc).leftPos + 104 + 10, screen(mc).height / 2 - 22 + 9});
             BEFORE[0] = before;
         });
         then(20, () -> check("with the recipe book open the popover moves to the other side", popover().left() != BEFORE[0]));
         then(10, () -> shot(mc, "8_recipe_book"));
-        then(10, () -> click(mc, new int[] {screen(mc).getLeftPos() + 104 + 10, screen(mc).height / 2 - 22 + 9}));
+        then(10, () -> click(mc, new int[] {screen(mc).leftPos + 104 + 10, screen(mc).height / 2 - 22 + 9}));
 
         then(10, () -> click(mc, popover().glyphCenter()));
         then(10, () -> check("the glyph closes it again", !popover().isOpen()));
@@ -287,7 +287,7 @@ public final class ShotTour {
 
     static int[] vanillaSlot(Minecraft mc, int menuIndex) {
         var slot = screen(mc).getMenu().slots.get(menuIndex);
-        return new int[] {screen(mc).getLeftPos() + slot.x + 8, screen(mc).getTopPos() + slot.y + 8};
+        return new int[] {screen(mc).leftPos + slot.x + 8, screen(mc).topPos + slot.y + 8};
     }
 
     static void click(Minecraft mc, int[] at) {

@@ -20,12 +20,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 
 /**
  * Equip events, modifiers and the sync codecs. Players are ticked through NeoForge's own tick event. Delivery to a real
@@ -70,9 +67,7 @@ final class TrackerSelfTest {
         player.setHealth(player.getMaxHealth());
         tick(player);
         ServerPlayer relogged = player(server, "relogged");
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, server.registryAccess());
-        player.saveWithoutId(output);
-        relogged.load(TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), output.buildResult()));
+        Dev.platform.saveAndLoad(server, player, relogged);
         tick(relogged);
         check("a login applies modifiers without equip events", DevPlugin.equipped == 2 && relogged.getMaxHealth() == 24);
         check("health above the base maximum survives a login", relogged.getHealth() == 24);

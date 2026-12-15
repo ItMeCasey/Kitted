@@ -1,7 +1,6 @@
 # Kitted: plan
 
-Mod id `kitted`, public API `kitted-api`, MIT. First target: NeoForge 26.2. Other versions and Forge follow once the API is
-agreed. No blocks or entities, so no SMWTI or Jade integration.
+Mod id `kitted`, public API `kitted-api`, MIT. First target: NeoForge 26.2, then Forge 26.2. Other versions follow. No blocks or entities, so no SMWTI or Jade integration.
 
 ## Layout
 
@@ -11,7 +10,8 @@ agreed. No blocks or entities, so no SMWTI or Jade integration.
 | `kitted-api/version-26.2` | plugin, item, helper, tag and renderer interfaces | Minecraft (no loader, no mod internals) |
 | `common` | visual-mode mask, slot merge rules, the default slot files | Java only |
 | `version-26.2` | slot loading, plugin discovery, self test | Minecraft, no loader |
-| `neoforge-26.2` | the mod: loading, storage, sync, the inventory menu mixin, popover wiring, render hooks | everything |
+| `neoforge-26.2` | the mod on NeoForge: loading, storage (data attachment), sync, the inventory menu mixin, popover wiring, render hooks | everything |
+| `forge-26.2` | the mod on Forge: the same wiring, storage in saved data keyed by player (Forge has no attachments), its own channel, render hooks by mixin | everything |
 
 The API is its own Gradle source set, so it cannot see the mod's classes; `checkApiBoundary` also rejects loader imports.
 
@@ -19,7 +19,7 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
 
 1. Done on NeoForge 26.2: API, slots, plugins, storage, sync, popover, rendering, scripting, recipe viewers, tests.
 2. Next: play it, then release setup (icon, GitHub, CI, CurseForge, wiki).
-3. Then Forge and other Minecraft versions.
+3. Forge 26.2 is done (same server, client and play session checks). Other Minecraft versions follow.
 
 ## Screen
 
@@ -30,7 +30,7 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
 - Our slots are added to the vanilla `InventoryMenu` by a mixin, after its 46, so no vanilla slot number changes. There
   are 64 (4 clothing, 60 accessory places), fixed because the menu is made once per player; what each one stands for
   follows the slots that exist. The same mixin makes shift click aware of them and keeps double click from taking out
-  of them. A Forge build needs the same hook through its own mixin setup.
+  of them. Forge uses the same mixin through its own mixin setup (`MixinConfigs` in the jar manifest).
 - Shift click from the inventory goes to a clothing or accessory place only while the popover is open (the client tells the
   server), and armor with a free armor slot stays vanilla.
 - Survival only. Creative and spectator have their own menus and no Kitted slots.
@@ -69,7 +69,7 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
   stack changing itself (damage, components) does not. Login and respawn apply modifiers without events.
 - Modifier ids are `kitted:accessory/<slot>/<index>/<item>/<name>`, added as transient modifiers.
 - Stacks and the visual mode use the attachment's sync (login, respawn, tracking, change). The mask travels with the
-  stacks. A Forge build will need its own payloads for this. The slot list and the toggle request are payloads now.
+  stacks. Forge sends the same messages over its own channel (`kitted:main`), and keeps the equipment in saved data in the overworld, one entry per player UUID, since it has no attachments. The slot list and the toggle request are payloads now.
 
 The player's health is saved beside the equipment and given back on the first tick after a login, because the game
 reads it before the accessory modifiers are back. Untested areas are listed in `docs/testing.md`.

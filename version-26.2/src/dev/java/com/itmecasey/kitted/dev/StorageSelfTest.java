@@ -16,14 +16,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 
 /**
  * Storage on a real server, with players that have no connection. Runs after the shared test, which added the example
@@ -106,10 +103,8 @@ final class StorageSelfTest {
     }
 
     private static ServerPlayer reload(ServerPlayer player) {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, server.registryAccess());
-        player.saveWithoutId(output);
         ServerPlayer loaded = player("loaded");
-        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), output.buildResult()));
+        Dev.platform.saveAndLoad(server, player, loaded);
         return loaded;
     }
 

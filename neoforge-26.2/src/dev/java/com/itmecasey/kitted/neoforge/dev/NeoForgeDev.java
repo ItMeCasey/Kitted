@@ -17,6 +17,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.neoforged.api.distmarker.Dist;
@@ -62,6 +65,13 @@ public final class NeoForgeDev {
             @Override
             public void clone(ServerPlayer respawned, ServerPlayer original, boolean death) {
                 EventHooks.onPlayerClone(respawned, original, death);
+            }
+
+            @Override
+            public void saveAndLoad(MinecraftServer server, ServerPlayer original, ServerPlayer fresh) {
+                TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, server.registryAccess());
+                original.saveWithoutId(output);
+                fresh.load(TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), output.buildResult()));
             }
 
             @Override

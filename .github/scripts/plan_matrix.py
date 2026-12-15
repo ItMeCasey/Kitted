@@ -9,7 +9,7 @@ How the layers share code (confirmed in neoforge-26.2/build.gradle):
   common/                  compiled into every layer
   kitted-api/              compiled into every layer, and built as its own jar
   version-<mc>/            compiled into the layers of that Minecraft version
-  neoforge-<mc>/           the layer itself
+  neoforge-<mc>/, forge-<mc>/   the layer itself
 Docs, branding, wiki, curseforge, scripts (development tools no job runs), .github and the root's documents never end up in a
 jar, so they select nothing. A path that matches no rule selects every layer, and so does a diff that cannot be computed.
 """
@@ -19,8 +19,8 @@ import os
 import re
 import subprocess
 
-# (layer folder, Java version). Forge and the other Minecraft versions are added here when they exist.
-ALL = [("neoforge-26.2", 25)]
+# (layer folder, Java version). The other Minecraft versions are added here when they exist.
+ALL = [("neoforge-26.2", 25), ("forge-26.2", 25)]
 LAYERS = [layer for layer, _ in ALL]
 ZERO = "0" * 40
 IGNORED_DIRS = {"docs", "wiki", "branding", "curseforge", "scripts", "dist", "logs", "runs", "run", ".github"}

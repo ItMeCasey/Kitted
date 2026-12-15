@@ -1,6 +1,6 @@
 # Testing
 
-State on 2026-12-15, NeoForge 26.2.0.93, Barely Core 2026.12.3.
+State on 2026-12-15, NeoForge 26.2.0.93 and Forge 26.2 (65.1.6), Barely Core 2026.12.3. Every row below was run on both loaders unless it names a viewer or ModJS; JEI, REI and BEI client runs are NeoForge only.
 
 ## Automated
 
@@ -15,6 +15,7 @@ State on 2026-12-15, NeoForge 26.2.0.93, Barely Core 2026.12.3.
 
 ## Not checked
 
+- Forge with JEI, REI or BEI loaded; Forge has no configuration screen.
 - Two players: what one player sees of another's clothing and accessories.
 - A dedicated server with a client joining it (the client test uses the integrated server).
 - Dragging items by mouse between the vanilla slots and the popover (shift click and plain clicks are covered).

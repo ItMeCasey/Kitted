@@ -34,7 +34,7 @@ public final class KittedInventory {
         void accept(Identifier slotId, int index, ItemStack stack);
     }
 
-    private final EquipmentTracker tracker = new EquipmentTracker();
+    private EquipmentTracker tracker = new EquipmentTracker();
     private final NavigableMap<Identifier, NavigableMap<Integer, ItemStack>> slots = new TreeMap<>();
     private int visualModeMask = VisualModeMask.DEFAULT;
     /** The wearer's health at the last server tick, so that a login can give it back. */
@@ -92,6 +92,23 @@ public final class KittedInventory {
     /** Server side bookkeeping that lives as long as this object; it is neither saved nor synced. */
     public EquipmentTracker tracker() {
         return tracker;
+    }
+
+    /**
+     * For a loader that keeps this object while the player's body is replaced (a respawn): the new body has none of the
+     * modifiers yet, so the next tracker update must apply them again, without equip events.
+     */
+    public void resetTracker() {
+        tracker = new EquipmentTracker();
+        looked = false;
+    }
+
+    /** Takes over another player's equipment, as a respawn does where the loader does not copy it itself. */
+    public void copyFrom(KittedInventory other) {
+        slots.clear();
+        other.forEach((slotId, index, stack) -> set(slotId, index, stack.copy()));
+        visualModeMask = other.visualModeMask;
+        health = other.health;
     }
 
     public float health() {

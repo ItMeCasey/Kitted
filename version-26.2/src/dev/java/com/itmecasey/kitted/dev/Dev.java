@@ -33,6 +33,12 @@ public final class Dev {
         /** Fires the loader's event for a respawn or a return from the End. */
         void clone(ServerPlayer respawned, ServerPlayer original, boolean death);
 
+        /**
+         * Saves {@code original} the way the game saves a player and loads it into {@code fresh}, a different player
+         * object, as a login does.
+         */
+        void saveAndLoad(MinecraftServer server, ServerPlayer original, ServerPlayer fresh);
+
         void toggle(ServerPlayer player, VisualTogglePayload payload);
 
         KittedScriptApi scriptApi();

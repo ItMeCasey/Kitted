@@ -9,6 +9,11 @@ import java.util.function.Supplier;
 import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.barelycore.api.client.Panels;
 import com.itmecasey.barelycore.api.gui.Glyph;
+import com.itmecasey.barelycore.api.client.widget.GlyphButton;
+import com.itmecasey.barelycore.api.client.widget.ScrollBar;
+import com.itmecasey.barelycore.api.client.widget.Scroller;
+import com.itmecasey.barelycore.api.client.widget.TextButton;
+import com.itmecasey.barelycore.api.client.tooltip.TooltipLines;
 import com.itmecasey.barelycore.api.theme.Theme;
 import com.itmecasey.kitted.menu.EquipmentSlotView;
 import com.itmecasey.kitted.menu.KittedSlots;
@@ -41,6 +46,7 @@ public final class Popover {
     private static final int GRID_X = 44;
     private static final int COLUMNS = 4;
     private static final int ROWS = 4;
+    private static final int ROW = 18;
     private static final int SCROLL_X = 118;
     private static final int TOP = 8;
 
@@ -53,12 +59,12 @@ public final class Popover {
 
     private final AbstractContainerScreen<?> screen;
     private final Link link;
-    private final FaceButton glyph;
+    private final GlyphButton glyph;
     private final List<FaceButton> eyes = new ArrayList<>();
-    private final FaceButton global;
+    private final TextButton global;
+    private final Scroller scroller;
+    private final ScrollBar scrollBar;
     private boolean open;
-    private int scroll;
-    private boolean scrolling;
     private int left;
     private int top;
 
@@ -66,18 +72,19 @@ public final class Popover {
         this.screen = screen;
         this.link = link;
         this.open = before != null && before.screen == screen && before.open;
-        this.scroll = before != null && before.screen == screen ? before.scroll : 0;
-        glyph = FaceButton.glyph(12, () -> Glyph.MENU, this::toggle);
-        glyph.setTooltip(Tooltip.create(Component.translatable("kitted.open")));
+        // Core's own widgets for what Core has: the opener, the text button and the scroll bar.
+        glyph = GlyphButton.plain(0, 0, GlyphButton.SIZE, Glyph.MENU, () -> open, this::toggle,
+                Component.translatable("kitted.open"));
+        scroller = new Scroller(() -> rows() * ROW, ROWS * ROW, ROW);
+        if (before != null && before.screen == screen) scroller.to(before.scroller.value());
+        scrollBar = new ScrollBar(0, 0, ROWS * ROW, scroller);
         for (BodyPart part : BodyPart.values()) {
             FaceButton eye = FaceButton.glyph(12, () -> glyph(mode(part)),
                     () -> link.toggle().accept(new VisualTogglePayload(part.ordinal())));
             eyes.add(eye);
         }
-        global = FaceButton.text(WIDTH - 12, 12,
-                () -> Component.translatable("kitted.visual",
-                        modeName(VisualModeMask.global(link.equipment().get().visualModeMask()))),
-                () -> false, () -> link.toggle().accept(new VisualTogglePayload(VisualTogglePayload.GLOBAL)));
+        global = new TextButton(0, 0, WIDTH - 12, Component.empty(),
+                () -> link.toggle().accept(new VisualTogglePayload(VisualTogglePayload.GLOBAL)));
         KittedSlots.client = this::shows;
     }
 
@@ -88,6 +95,7 @@ public final class Popover {
         add.accept(popover.glyph);
         popover.eyes.forEach(add);
         add.accept(popover.global);
+        add.accept(popover.scrollBar);
         popover.link.state().accept(new PopoverPayload(popover.open));
         return popover;
     }
@@ -118,13 +126,13 @@ public final class Popover {
 
     /** Which side of the screen has room: not where the recipe book is. (Potion effects are drawn on the right.) */
     private void place() {
-        int panelLeft = screen.getLeftPos();
-        int panelRight = panelLeft + screen.getImageWidth();
-        boolean bookOpen = panelLeft != (screen.width - screen.getImageWidth()) / 2;
+        int panelLeft = screen.leftPos;
+        int panelRight = panelLeft + screen.imageWidth;
+        boolean bookOpen = panelLeft != (screen.width - screen.imageWidth) / 2;
         boolean leftFree = !bookOpen && panelLeft >= WIDTH + GAP;
         boolean rightFree = panelRight + GAP + WIDTH <= screen.width;
-        int panelTop = screen.getTopPos();
-        int panelBottom = panelTop + screen.getImageHeight();
+        int panelTop = screen.topPos;
+        int panelBottom = panelTop + screen.imageHeight;
         top = panelTop;
         if (leftFree) {
             left = panelLeft - GAP - WIDTH;
@@ -157,10 +165,10 @@ public final class Popover {
             } else {
                 int place = ordinal - KittedSlots.CLOTHING;
                 x = GRID_X + 1 + place % COLUMNS * 18;
-                y = TOP + (place / COLUMNS - scroll) * 18;
+                y = TOP + (place / COLUMNS - scrollRow()) * ROW;
             }
-            slot.x = left + x - screen.getLeftPos();
-            slot.y = top + y - screen.getTopPos();
+            slot.x = left + x - screen.leftPos;
+            slot.y = top + y - screen.topPos;
         }
     }
 
@@ -170,7 +178,7 @@ public final class Popover {
         if (ordinal < KittedSlots.CLOTHING) return true;
         int place = ordinal - KittedSlots.CLOTHING;
         if (place >= accessoryPlaces()) return false;
-        int row = place / COLUMNS - scroll;
+        int row = place / COLUMNS - scrollRow();
         return row >= 0 && row < ROWS;
     }
 
@@ -178,8 +186,8 @@ public final class Popover {
         return Math.max(0, KittedSlots.places(true).size() - KittedSlots.CLOTHING);
     }
 
-    private int maxScroll() {
-        return Math.max(0, (accessoryPlaces() + COLUMNS - 1) / COLUMNS - ROWS);
+    private int rows() {
+        return (accessoryPlaces() + COLUMNS - 1) / COLUMNS;
     }
 
     /** Rectangles the popover covers, for recipe viewers to keep clear. */
@@ -193,31 +201,35 @@ public final class Popover {
     /** Before the screen draws its slots: positions everything and draws the panel and the slot frames. */
     public void extractBackground(GuiGraphicsExtractor graphics) {
         place();
-        glyph.setPosition(screen.getLeftPos() + 27, screen.getTopPos() + 9);
+        glyph.setPosition(screen.leftPos + 27, screen.topPos + 9);
         glyph.visible = true;
         for (FaceButton eye : eyes) eye.visible = open;
         global.visible = open;
+        scrollBar.visible = open && scroller.overflow() > 0;
         if (!open) return;
         for (int i = 0; i < eyes.size(); i++) {
             BodyPart part = BodyPart.values()[i];
             FaceButton eye = eyes.get(i);
             eye.setPosition(left + 6, top + TOP + i * 18 + 2);
-            eye.setTooltip(Tooltip.create(Component.translatable("kitted.visual.part",
-                    SlotNames.of(Identifier.parse(part.clothingSlotId())), modeName(mode(part)))));
+            List<Component> tip = new ArrayList<>();
+            TooltipLines.value(tip::add, SlotNames.of(Identifier.parse(part.clothingSlotId())), modeName(mode(part)));
+            eye.setTooltip(Tooltip.create(tip.get(0)));
         }
         global.setPosition(left + 6, top + HEIGHT - 18);
+        global.setMessage(Component.translatable("kitted.visual",
+                modeName(VisualModeMask.global(link.equipment().get().visualModeMask()))));
+        scrollBar.setPosition(left + SCROLL_X, top + TOP);
         layoutSlots();
 
         Canvas canvas = Canvas.of(graphics);
         Panels.panel(canvas, left, top, WIDTH, HEIGHT);
         for (Slot slot : screen.getMenu().slots) {
             if (!(slot instanceof EquipmentSlotView view) || !slot.isActive()) continue;
-            int x = screen.getLeftPos() + slot.x;
-            int y = screen.getTopPos() + slot.y;
+            int x = screen.leftPos + slot.x;
+            int y = screen.topPos + slot.y;
             Panels.slot(canvas, x - 1, y - 1);
             if (!slot.hasItem()) emptyIcon(graphics, canvas, view, x, y);
         }
-        scrollBar(canvas);
     }
 
     private void emptyIcon(GuiGraphicsExtractor graphics, Canvas canvas, EquipmentSlotView view, int x, int y) {
@@ -228,18 +240,6 @@ public final class Popover {
                 .getResource(sprite.withPath(path -> "textures/gui/sprites/" + path + ".png")).isPresent()) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16);
         }
-    }
-
-    private void scrollBar(Canvas canvas) {
-        if (maxScroll() == 0) return;
-        int x = left + SCROLL_X;
-        int y = top + TOP;
-        int height = ROWS * 18;
-        canvas.fill(x, y, x + 4, y + height, canvas.color(Theme.Color.TRACK));
-        int rows = maxScroll() + ROWS;
-        int thumb = Math.max(8, height * ROWS / rows);
-        int offset = (height - thumb) * scroll / maxScroll();
-        canvas.fill(x, y + offset, x + 4, y + offset + thumb, canvas.color(Theme.Color.ACCENT));
     }
 
     /** After the screen: the name of an empty place under the mouse. */
@@ -258,46 +258,26 @@ public final class Popover {
     /** True if a click on the popover's own background must not reach the screen, which would drop the held item. */
     public boolean swallowsClick(double x, double y) {
         if (!over(x, y)) return false;
-        if (global.isMouseOver(x, y) || eyes.stream().anyMatch(eye -> eye.isMouseOver(x, y))) return false;
+        if (global.isMouseOver(x, y) || scrollBar.isMouseOver(x, y) || eyes.stream().anyMatch(eye -> eye.isMouseOver(x, y))) {
+            return false;
+        }
         return !(slotAt(x, y) instanceof EquipmentSlotView);
     }
 
     private Slot slotAt(double x, double y) {
         for (Slot slot : screen.getMenu().slots) {
-            int sx = screen.getLeftPos() + slot.x;
-            int sy = screen.getTopPos() + slot.y;
+            int sx = screen.leftPos + slot.x;
+            int sy = screen.topPos + slot.y;
             if (slot.isActive() && x >= sx && x < sx + 16 && y >= sy && y < sy + 16) return slot;
         }
         return null;
     }
 
-    /** A press on the scroll bar. True if it was one. */
-    public boolean pressScroll(double x, double y) {
-        if (!open || maxScroll() == 0 || x < left + SCROLL_X || x >= left + SCROLL_X + 4 || y < top + TOP
-                || y >= top + TOP + ROWS * 18) return false;
-        scrolling = true;
-        dragScroll(y);
-        return true;
-    }
-
-    public boolean dragScroll(double y) {
-        if (!scrolling) return false;
-        double share = (y - top - TOP) / (ROWS * 18);
-        scroll = Math.max(0, Math.min(maxScroll(), (int) Math.round(share * maxScroll())));
-        return true;
-    }
-
-    public boolean releaseScroll() {
-        boolean was = scrolling;
-        scrolling = false;
-        return was;
-    }
-
     /** The mouse wheel over the accessory grid. */
     public boolean wheel(double x, double y, double amount) {
-        if (!open || maxScroll() == 0 || x < left + GRID_X - 2 || x >= left + SCROLL_X + 4 || y < top + TOP - 2
-                || y >= top + TOP + ROWS * 18 + 2) return false;
-        scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) Math.signum(amount)));
+        if (!open || scroller.overflow() == 0 || x < left + GRID_X - 2 || x >= left + SCROLL_X + 4 || y < top + TOP - 2
+                || y >= top + TOP + ROWS * ROW + 2) return false;
+        scroller.wheel(amount);
         return true;
     }
 
@@ -335,7 +315,7 @@ public final class Popover {
 
     public int[] slotCenter(int ordinal) {
         Slot slot = screen.getMenu().slots.get(KittedSlots.START + ordinal);
-        return new int[] {screen.getLeftPos() + slot.x + 8, screen.getTopPos() + slot.y + 8};
+        return new int[] {screen.leftPos + slot.x + 8, screen.topPos + slot.y + 8};
     }
 
     public int left() {
@@ -343,6 +323,11 @@ public final class Popover {
     }
 
     public int scrollRow() {
-        return scroll;
+        return scroller.value() / ROW;
+    }
+
+    /** For tests: scrolls the grid by the mouse wheel's amount. */
+    public void scrollBy(double amount) {
+        scroller.wheel(amount);
     }
 }

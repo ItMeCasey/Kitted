@@ -70,7 +70,6 @@ public final class KittedNeoForgeClient {
         NeoForge.EVENT_BUS.addListener(KittedNeoForgeClient::onBackground);
         NeoForge.EVENT_BUS.addListener(KittedNeoForgeClient::onRenderDone);
         NeoForge.EVENT_BUS.addListener(KittedNeoForgeClient::onPressed);
-        NeoForge.EVENT_BUS.addListener(KittedNeoForgeClient::onDragged);
         NeoForge.EVENT_BUS.addListener(KittedNeoForgeClient::onReleased);
         NeoForge.EVENT_BUS.addListener(KittedNeoForgeClient::onScrolled);
     }
@@ -111,21 +110,13 @@ public final class KittedNeoForgeClient {
     private static void onPressed(ScreenEvent.MouseButtonPressed.Pre event) {
         Popover popover = Popover.current();
         if (popover == null || !survivalInventory(event)) return;
-        if (popover.pressScroll(event.getMouseX(), event.getMouseY())
-                || popover.swallowsClick(event.getMouseX(), event.getMouseY())) {
-            event.setCanceled(true);
-        }
-    }
-
-    private static void onDragged(ScreenEvent.MouseDragged.Pre event) {
-        Popover popover = Popover.current();
-        if (popover != null && survivalInventory(event) && popover.dragScroll(event.getMouseY())) event.setCanceled(true);
+        if (popover.swallowsClick(event.getMouseX(), event.getMouseY())) event.setCanceled(true);
     }
 
     private static void onReleased(ScreenEvent.MouseButtonReleased.Pre event) {
         Popover popover = Popover.current();
         if (popover == null || !survivalInventory(event)) return;
-        if (popover.releaseScroll() || popover.swallowsClick(event.getMouseX(), event.getMouseY())) event.setCanceled(true);
+        if (popover.swallowsClick(event.getMouseX(), event.getMouseY())) event.setCanceled(true);
     }
 
     private static void onScrolled(ScreenEvent.MouseScrolled.Pre event) {
