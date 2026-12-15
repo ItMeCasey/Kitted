@@ -34,9 +34,9 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
 - Shift click from the inventory goes to a clothing or accessory place only while the popover is open (the client tells the
   server), and armor with a free armor slot stays vanilla.
 - Survival only. Creative and spectator have their own menus and no Kitted slots.
-- Needs Barely Core 2026.12.3, which has the glyphs drafted here: the eye buttons show a helmet (armor), a shirt
-  (clothing) or a slashed eye (hidden); an empty accessory place shows the Core glyph named like its icon (`ring`,
-  `necklace`...) or the cut gem, and its name on hover. The opener is Core's menu glyph.
+- Casey (2026-12-15): use only Barely Core's own glyphs, none drawn by us. The eye buttons show Core's `eye` (armor),
+  `mirror` (clothing) and `mode_blocked` (hidden); the opener is `menu`. An empty place is blank (a sprite shows if a
+  pack provides one at the slot's icon id) and shows its name on hover.
 
 ## Design notes
 
