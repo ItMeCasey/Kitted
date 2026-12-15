@@ -13,6 +13,7 @@ public final class NeoForgeDev {
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
             SelfTest.run(event.getServer());
             StorageSelfTest.run(event.getServer());
+            TrackerSelfTest.run(event.getServer());
             SelfTest.done();
             event.getServer().halt(false);
         });

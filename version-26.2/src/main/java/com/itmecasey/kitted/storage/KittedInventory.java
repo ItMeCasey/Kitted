@@ -9,6 +9,8 @@ import java.util.TreeMap;
 import java.util.function.BiPredicate;
 
 import com.itmecasey.kitted.visual.VisualModeMask;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
@@ -23,6 +25,16 @@ public final class KittedInventory {
     public record Removed(Identifier slotId, int index, ItemStack stack) {
     }
 
+    /** For syncing to clients. */
+    public static final StreamCodec<RegistryFriendlyByteBuf, KittedInventory> STREAM_CODEC =
+            StreamCodec.of(KittedInventory::write, KittedInventory::read);
+
+    /** Visits every stored stack. */
+    public interface Visitor {
+        void accept(Identifier slotId, int index, ItemStack stack);
+    }
+
+    private final EquipmentTracker tracker = new EquipmentTracker();
     private final NavigableMap<Identifier, NavigableMap<Integer, ItemStack>> slots = new TreeMap<>();
     private int visualModeMask = VisualModeMask.DEFAULT;
 
@@ -68,6 +80,17 @@ public final class KittedInventory {
         return removed;
     }
 
+    public void forEach(Visitor visitor) {
+        slots.forEach((slotId, stacks) -> stacks.forEach((index, stack) -> {
+            if (!stack.isEmpty()) visitor.accept(slotId, index, stack);
+        }));
+    }
+
+    /** Server side bookkeeping that lives as long as this object; it is neither saved nor synced. */
+    public EquipmentTracker tracker() {
+        return tracker;
+    }
+
     public int visualModeMask() {
         return visualModeMask;
     }
@@ -91,6 +114,29 @@ public final class KittedInventory {
             entry.putInt("index", index);
             entry.store("stack", ItemStack.CODEC, stack);
         }));
+    }
+
+    private static void write(RegistryFriendlyByteBuf buffer, KittedInventory inventory) {
+        buffer.writeVarInt(inventory.visualModeMask);
+        List<Removed> entries = new ArrayList<>();
+        inventory.forEach((slotId, index, stack) -> entries.add(new Removed(slotId, index, stack)));
+        buffer.writeVarInt(entries.size());
+        for (Removed entry : entries) {
+            Identifier.STREAM_CODEC.encode(buffer, entry.slotId());
+            buffer.writeVarInt(entry.index());
+            ItemStack.STREAM_CODEC.encode(buffer, entry.stack());
+        }
+    }
+
+    private static KittedInventory read(RegistryFriendlyByteBuf buffer) {
+        KittedInventory inventory = new KittedInventory();
+        inventory.setVisualModeMask(buffer.readVarInt());
+        for (int left = buffer.readVarInt(); left > 0; left--) {
+            Identifier slotId = Identifier.STREAM_CODEC.decode(buffer);
+            int index = buffer.readVarInt();
+            inventory.set(slotId, index, ItemStack.STREAM_CODEC.decode(buffer));
+        }
+        return inventory;
     }
 
     /** An entry that cannot be read, such as an item of a removed mod, is skipped without losing the others. */

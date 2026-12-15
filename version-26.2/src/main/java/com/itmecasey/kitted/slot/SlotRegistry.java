@@ -23,6 +23,7 @@ public final class SlotRegistry {
 
     private static volatile List<SlotDefinition> pluginDefinitions = List.of();
     private static volatile List<SlotType> slots = List.of();
+    private static volatile List<SlotType> clientSlots = List.of();
 
     private SlotRegistry() {
     }
@@ -46,6 +47,15 @@ public final class SlotRegistry {
 
     public static List<SlotType> all() {
         return slots;
+    }
+
+    /** What the server sent this client. Kept apart from the server's own list, which shares the process in singleplayer. */
+    public static void setClient(List<SlotType> synced) {
+        clientSlots = List.copyOf(synced);
+    }
+
+    public static List<SlotType> all(boolean clientSide) {
+        return clientSide ? clientSlots : slots;
     }
 
     /** The slots a player sees: those with room and at least one item in their tag. Call after tags are loaded. */

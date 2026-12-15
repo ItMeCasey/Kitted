@@ -50,6 +50,19 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
 - On login and datapack reload, a stack whose slot is gone or smaller, or whose item left the slot's tag, goes back to
   the player's inventory.
 
+## Events, modifiers and sync
+
+- Each server tick the tracker compares what is worn with the last tick. Replacing a stack runs unequip and equip; a
+  stack changing itself (damage, components) does not. Login and respawn apply modifiers without events.
+- Modifier ids are `kitted:accessory/<slot>/<index>/<item>/<name>`, added as transient modifiers.
+- Stacks and the visual mode use the attachment's sync (login, respawn, tracking, change). The mask travels with the
+  stacks. A Forge build will need its own payloads for this. The slot list and the toggle request are payloads now.
+
+Known gaps:
+- Delivery to a real client has not been seen.
+- Health above the base maximum from an accessory is probably cut to the base maximum on login, because health is read
+  before the modifiers are back.
+
 ## Merging
 
 Every pack's copy of `data/<ns>/accessory_slots/<name>.json` is read, so mods and datapacks add to a slot; they do not

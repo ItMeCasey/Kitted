@@ -37,6 +37,9 @@ public final class KittedAttachments {
                         }
                     })
                     .copyOnDeath()
+                    // NeoForge syncs as soon as the data is first read, and stand-in players made by other mods have
+                    // no connection to sync to.
+                    .sync((holder, to) -> to.connection != null, KittedInventory.STREAM_CODEC)
                     .build());
 
     private KittedAttachments() {

@@ -14,7 +14,7 @@ public final class NeoForgeAccessoryAccess implements AccessoryAccess {
     @Override
     public List<ItemStack> equipped(LivingEntity wearer, Identifier slotId) {
         if (!(wearer instanceof Player player)) return List.of();
-        int size = SlotRules.size(slotId);
+        int size = SlotRules.size(slotId, player.level().isClientSide());
         return size == 0 ? List.of() : player.getData(KittedAttachments.INVENTORY).view(slotId, size);
     }
 }

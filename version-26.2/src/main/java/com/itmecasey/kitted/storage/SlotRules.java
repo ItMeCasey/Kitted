@@ -17,10 +17,10 @@ public final class SlotRules {
     }
 
     /** Number of places in a slot: 1 for clothing, the merged size for accessories, 0 for an unknown id. */
-    public static int size(Identifier slotId) {
+    public static int size(Identifier slotId, boolean clientSide) {
         String id = slotId.toString();
         if (Arrays.stream(BodyPart.values()).anyMatch(part -> part.clothingSlotId().equals(id))) return 1;
-        return SlotRegistry.all().stream().filter(slot -> slot.id().equals(id)).mapToInt(slot -> slot.size()).findFirst()
+        return SlotRegistry.all(clientSide).stream().filter(slot -> slot.id().equals(id)).mapToInt(slot -> slot.size()).findFirst()
                 .orElse(0);
     }
 
@@ -29,7 +29,7 @@ public final class SlotRules {
      * caller to give back to the player. Call only when tags are loaded.
      */
     public static List<ItemStack> reclaim(KittedInventory inventory) {
-        return inventory.removeIf((slotId, entry) -> entry.index() >= size(slotId) || !KittedTags.fits(entry.stack(), slotId))
+        return inventory.removeIf((slotId, entry) -> entry.index() >= size(slotId, false) || !KittedTags.fits(entry.stack(), slotId))
                 .stream().map(KittedInventory.Removed::stack).toList();
     }
 
