@@ -1,0 +1,144 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+    id 'org.spongepowered.mixin' version '0.7.38'
+}
+
+base.archivesName = "${mod_id}-forge-mc${minecraft_version}"
+version = mod_version
+group = mod_group
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// common/ is plain Java, version-1.20.1/ is Minecraft code shared with the Fabric 1.20.1 build, kitted-api/ is the public API
+// (built into this jar and also on its own), and src/main/java is this loader's own code. The one jar is for Forge 1.20.1 and
+// NeoForge 1.20.1.
+sourceSets {
+    test {
+        java.srcDir '../common/src/test/java'
+        java.srcDir '../version-1.20.1/src/test/java'
+    }
+    main {
+        java.srcDirs '../common/src/main/java', '../version-1.20.1/src/main/java', '../kitted-api/common/src/main/java',
+                '../kitted-api/version-1.20.1/src/main/java'
+        resources.srcDirs '../common/src/main/resources'
+    }
+}
+
+mixin {
+    add sourceSets.main, 'kitted.refmap.json'
+    config 'kitted.mixins.json'
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    copyIdeResources = true
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {
+        }
+        // The headless self test: ./gradlew runGameTestServer -PdevTools
+        gameTestServer {
+            property 'kitted.selftest', 'true'
+            property 'kitted.examplePack', file('../docs/examples/datapack').absolutePath
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+    }
+}
+
+repositories {
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    // Barely Core (required) comes from the private Maven; set IMC_MAVEN_USER and IMC_MAVEN_PASSWORD.
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+    maven { url = 'https://maven.blamejared.com'; content { includeGroup 'mezz.jei' } }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation fg.deobf("com.itmecasey:barelycore:${minecraft_version}-forge-${barelycore_version}")
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly("mezz.jei:jei-1.20.1-common-api:15.75.0.244") { transitive = false }
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+sourceSets.main.java.srcDir '../version-1.20.1/src/jei/java'
+
+tasks.named('jar', Jar).configure {
+    manifest { attributes('MixinConfigs': 'kitted.mixins.json') }
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+        minecraft_version_range: minecraft_version_range, forge_version_range: forge_version_range,
+        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        mod_authors: mod_authors, mod_description: mod_description, pack_format: pack_format,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+
+// kitted-api on its own, for other mods to compile against.
+var apiJar = tasks.register('apiJar', Jar) {
+    archiveBaseName = "${mod_id}-api-forge-mc${minecraft_version}"
+    from sourceSets.main.output
+    include 'com/itmecasey/kitted/api/**'
+}
+tasks.named('assemble') { dependsOn apiJar }
+
+// The public API must not depend on a loader or on the mod's internals.
+var checkApiBoundary = tasks.register('checkApiBoundary') {
+    var sources = fileTree('../kitted-api') { include '**/*.java' }
+    inputs.files sources
+    doLast {
+        var bad = sources.files.findAll {
+            it.text =~ /import\s+(static\s+)?(net\.neoforged|net\.minecraftforge|net\.fabricmc|org\.spongepowered|com\.itmecasey\.kitted\.(?!api\.))/
+        }
+        if (!bad.isEmpty()) throw new GradleException("kitted-api imports loader or mod internals: ${bad*.name}")
+    }
+}
+tasks.named('check') { dependsOn checkApiBoundary }
+
+// Development tools (the self test, the screenshot tour) only build with -PdevTools, so a normal build never has them.
+if (project.hasProperty('devTools')) {
+    sourceSets.main.java.srcDir '../version-1.20.1/src/dev/java'
+    sourceSets.main.java.srcDir 'src/dev/java'
+    sourceSets.main.resources.srcDir '../version-1.20.1/src/dev/resources'
+}
+
+// The self test adds a datapack to its world, so every run starts from a new one.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst { delete layout.projectDirectory.dir('run/world') }
+}
