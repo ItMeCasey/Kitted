@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 /**
  * One source's definition of an accessory slot. Several sources may define the same id; Kitted merges them.
  *
- * @param id          slot id without a namespace, such as {@code ring}; its item tag is {@code kitted:slots/<id>}
+ * @param id          namespaced slot id, such as {@code kitted:ring}; its item tag is {@code <namespace>:slots/<name>}
  * @param size        number of slots requested
  * @param icon        sprite id for the empty slot, {@code namespace:path}
  * @param priority    orders slots on screen and decides which source's priority and icon win
@@ -18,12 +18,12 @@ public record SlotDefinition(String id, int size, String icon, int priority, Mer
     public static final String DEFAULT_ICON = "kitted:slot/generic";
     public static final int DEFAULT_MAX_SIZE = 16;
 
-    private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
+    private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_]+");
 
     public SlotDefinition {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(source, "source");
-        if (!ID.matcher(id).matches()) throw new IllegalArgumentException("Slot id must match [a-z0-9_]+: " + id);
+        if (!ID.matcher(id).matches()) throw new IllegalArgumentException("Slot id must be namespace:name, such as kitted:ring: " + id);
         if (icon == null || icon.isBlank()) icon = DEFAULT_ICON;
         if (mergePolicy == null) mergePolicy = MergePolicy.HIGHEST;
         if (maxSize < 1) throw new IllegalArgumentException("max_size must be at least 1 for slot " + id);

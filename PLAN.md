@@ -31,11 +31,17 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
   (elytra wings, for example).
 - Accessory renderers get the render state, not the entity.
 
+## Decisions (2026-12-14)
+
+- Slot ids are namespaced: `data/<ns>/accessory_slots/<name>.json` is the slot `<ns>:<name>`, and its items are in the tag
+  `<ns>:slots/<name>`. Slots of different namespaces never merge.
+- Clothing slots take only items tagged for them (`kitted:slots/clothing_*`).
+- Visual mode on the chest does not hide a worn elytra.
+- Kitted ships ring, neck, back, belt, wrist, charm and cape. A slot shows only once an item is tagged for it.
+- The global button leaves hidden parts hidden.
+- The screen requires Barely Core, for its widgets and glyphs.
+
 ## Open questions
 
-1. What may go in a clothing slot: only items in `kitted:slots/clothing_*`, or also any armor of that body part (transmog)?
-2. Do hidden or clothed chest slots also hide a worn elytra?
-3. Does Kitted ship default accessory slots (ring, neck, back, belt, wrist, charm, cape), or only the four clothing slots?
-4. Global button: it switches shown parts between armor and clothing and leaves hidden parts hidden. Is that right?
-5. Merging: when definitions disagree on `max_size`, take the highest, or the one from the highest-priority source?
-6. Require Barely Core for the screen (widgets and glyphs), or keep Kitted standalone?
+1. May several mods or datapacks contribute to one slot id (for example `kitted:ring`), merging size, priority and icon?
+   If so, whose `max_size` wins?

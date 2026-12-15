@@ -8,14 +8,15 @@ import org.junit.jupiter.api.Test;
 class SlotDefinitionTest {
     @Test
     void fillsInDefaults() {
-        SlotDefinition slot = new SlotDefinition("ring", 2, null, 0, null, 4, "kitted");
+        SlotDefinition slot = new SlotDefinition("kitted:ring", 2, null, 0, null, 4, "kitted");
         assertEquals(SlotDefinition.DEFAULT_ICON, slot.icon());
         assertEquals(MergePolicy.HIGHEST, slot.mergePolicy());
     }
 
     @Test
     void rejectsBadValues() {
-        assertThrows(IllegalArgumentException.class, () -> SlotDefinition.of("Ring", 1, "kitted"));
-        assertThrows(IllegalArgumentException.class, () -> SlotDefinition.of("ring", -1, "kitted"));
+        assertThrows(IllegalArgumentException.class, () -> SlotDefinition.of("kitted:Ring", 1, "kitted"));
+        assertThrows(IllegalArgumentException.class, () -> SlotDefinition.of("ring", 1, "kitted"));
+        assertThrows(IllegalArgumentException.class, () -> SlotDefinition.of("kitted:ring", -1, "kitted"));
     }
 }

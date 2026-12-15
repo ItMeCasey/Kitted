@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 
 import com.itmecasey.kitted.api.spi.AccessoryAccess;
 
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,11 +24,11 @@ public final class AccessoryHelper {
      * The stacks in a slot, one entry per index, empty stacks included. The list cannot be changed; the stacks are the
      * live ones, so damaging an item works. An unknown slot id gives an empty list.
      */
-    public static List<ItemStack> getEquipped(LivingEntity wearer, String slotId) {
+    public static List<ItemStack> getEquipped(LivingEntity wearer, Identifier slotId) {
         return ACCESS.equipped(wearer, slotId);
     }
 
-    public static boolean isEquipped(LivingEntity wearer, String slotId, Predicate<ItemStack> test) {
+    public static boolean isEquipped(LivingEntity wearer, Identifier slotId, Predicate<ItemStack> test) {
         return getEquipped(wearer, slotId).stream().anyMatch(stack -> !stack.isEmpty() && test.test(stack));
     }
 }
