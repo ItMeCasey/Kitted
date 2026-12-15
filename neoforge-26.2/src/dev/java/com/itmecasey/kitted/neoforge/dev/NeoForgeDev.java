@@ -10,6 +10,11 @@ public final class NeoForgeDev {
     }
 
     public static void install() {
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT
+                && System.getenv("KITTED_SHOTS") != null) {
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> ShotTour.tick());
+        }
+        if (!Boolean.getBoolean("kitted.selftest")) return;
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
             SelfTest.run(event.getServer());
             StorageSelfTest.run(event.getServer());

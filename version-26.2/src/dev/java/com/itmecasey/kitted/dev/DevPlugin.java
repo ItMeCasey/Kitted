@@ -48,6 +48,11 @@ public final class DevPlugin implements IAccessoryPlugin {
     }
 
     @Override
+    public void registerClient() {
+        DevRenderer.register();
+    }
+
+    @Override
     public void register(AccessoryRegistration registration) {
         registration.addSlot(SlotDefinition.of("kitted_dev:trinket", 1, pluginId()));
         registration.registerBehavior(Items.STICK, STICK);

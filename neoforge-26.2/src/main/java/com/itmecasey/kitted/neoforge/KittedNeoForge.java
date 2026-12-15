@@ -32,14 +32,14 @@ public final class KittedNeoForge {
         }
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> event.addListener(
                 Identifier.fromNamespaceAndPath(ID, "accessory_slots"), new SlotReloader()));
-        if (Boolean.getBoolean("kitted.selftest")) installDevTools();
+        if (Boolean.getBoolean("kitted.selftest") || System.getenv("KITTED_SHOTS") != null) installDevTools();
     }
 
     private static void installDevTools() {
         try {
             Class.forName("com.itmecasey.kitted.neoforge.dev.NeoForgeDev").getMethod("install").invoke(null);
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("kitted.selftest is set but this build has no development tools (-PdevTools)", e);
+            throw new IllegalStateException("A Kitted test was asked for, but this build has no development tools (-PdevTools)", e);
         }
     }
 }
