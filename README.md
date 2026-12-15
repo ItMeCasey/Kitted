@@ -1,7 +1,8 @@
 # Kitted
 
-A Minecraft mod that replaces the survival inventory with tabs for armor and clothing, accessories and crafting, with a
-choice of what the character shows.
+A Minecraft mod that adds clothing and accessory slots to the player inventory, and a choice of what the character shows:
+armor, clothing or nothing. The vanilla inventory screen stays as it is; a small glyph on the player view opens a popover
+beside it.
 
 NeoForge for Minecraft 26.2, Java 25. Requires Barely Core (from the private Maven: set `IMC_MAVEN_USER` and
 `IMC_MAVEN_PASSWORD` to build). Not released yet.

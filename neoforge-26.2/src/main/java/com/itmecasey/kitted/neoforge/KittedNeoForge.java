@@ -21,7 +21,6 @@ public final class KittedNeoForge {
 
     public KittedNeoForge(IEventBus modBus, ModContainer container) {
         KittedAttachments.TYPES.register(modBus);
-        KittedMenus.TYPES.register(modBus);
         StorageEvents.register();
         KittedScripting.install();
         modBus.addListener(KittedNetwork::register);

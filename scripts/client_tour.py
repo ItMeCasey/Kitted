@@ -19,7 +19,7 @@ ISOLATED = r"C:\Users\casey\.claude\tools\launch-isolated.ps1"
 DESKTOP = "KittedTest"
 LOG = Path(os.environ["LOCALAPPDATA"]) / "launch-isolated" / f"{DESKTOP}.log"
 OPTIONS = ("soundCategory_master:0.0\npauseOnLostFocus:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\n"
-           "joinedFirstServer:true\ntutorialStep:none\nfullscreen:false\nguiScale:3\nlang:en_us\n")
+           "joinedFirstServer:true\ntutorialStep:none\nfullscreen:false\nguiScale:2\noverrideWidth:1280\noverrideHeight:720\nlang:en_us\n")
 DONE = "KITTED-SHOTS DONE"
 
 
@@ -28,11 +28,13 @@ def main():
     parser.add_argument("build", nargs="?", default="neoforge-26.2")
     parser.add_argument("--mods", default="", help="recipe viewer to load too")
     parser.add_argument("--timeout", type=int, default=420)
+    parser.add_argument("--scale", type=int, default=0, help="GUI scale; 2 by default, 1 with a viewer so that it has room")
     args = parser.parse_args()
     folder = ROOT / args.build
     run = folder / "run"
     run.mkdir(exist_ok=True)
-    (run / "options.txt").write_text(OPTIONS)
+    scale = args.scale or (1 if args.mods else 2)
+    (run / "options.txt").write_text(OPTIONS.replace("guiScale:2", f"guiScale:{scale}"))
     shutil.rmtree(run / "screenshots", ignore_errors=True)
 
     gradle = '"C:\\Program Files\\Git\\usr\\bin\\bash.exe" /c/Users/casey/.claude/tools/gradle-slot.sh ./gradlew'

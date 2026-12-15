@@ -1,6 +1,7 @@
 package com.itmecasey.kitted.neoforge;
 
-import com.itmecasey.kitted.net.OpenPayload;
+import com.itmecasey.kitted.menu.PopoverState;
+import com.itmecasey.kitted.net.PopoverPayload;
 import com.itmecasey.kitted.net.SlotsPayload;
 import com.itmecasey.kitted.net.VisualTogglePayload;
 import com.itmecasey.kitted.script.ScriptHooks;
@@ -36,9 +37,8 @@ public final class KittedNetwork {
 
     static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
-        registrar.playToServer(OpenPayload.TYPE, OpenPayload.CODEC, (payload, context) -> {
-            if (context.player() instanceof ServerPlayer player) KittedMenus.open(player);
-        });
+        registrar.playToServer(PopoverPayload.TYPE, PopoverPayload.CODEC,
+                (payload, context) -> PopoverState.set(context.player(), payload.open()));
         registrar.playToClient(SlotsPayload.TYPE, SlotsPayload.CODEC,
                 (payload, context) -> SlotRegistry.setClient(payload.slots()));
         registrar.playToServer(VisualTogglePayload.TYPE, VisualTogglePayload.CODEC, (payload, context) -> {

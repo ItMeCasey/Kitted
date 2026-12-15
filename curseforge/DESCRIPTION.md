@@ -1,15 +1,16 @@
-**Armor, clothing and accessories in one inventory, and you choose what your character shows.**
+**Clothing and accessory slots for your inventory, and you choose what your character shows.**
 
-Kitted replaces the survival inventory screen with a tabbed one. Armor keeps working as it always has. Beside each armor
-slot is a clothing slot, and a button that switches that part between showing armor, clothing or nothing.
+Kitted leaves the inventory screen as it is. A small glyph on the player view opens a popover beside it with a clothing
+slot for each armor slot, a button per body part that switches it between showing armor, clothing or nothing, and your
+accessory slots. Armor keeps working as it always has.
 
 ## Features
 
-- **Equipment:** armor and clothing side by side, a turnable view of your character, a 2x2 grid and the offhand slot.
+- **Clothing:** hat, shirt, pants and shoes, drawn instead of your armor when you choose.
 - **Visual switching:** per body part, or all at once with one button.
 - **Accessories:** ring, neck, back, belt, wrist, charm and cape slots, plus any that mods and datapacks add.
-- **Crafting:** the inventory grid with the recipe book.
 - **Elytra:** wings stay visible when the chest shows clothing or nothing.
+- **Gravestones:** worn items are in the death drops, so gravestone mods collect them with the rest.
 
 ## For pack and mod makers
 
@@ -20,7 +21,6 @@ Which items count as clothing or accessories is decided by mods and packs throug
 
 ## Settings
 
-- Replace the inventory screen (on). When off, bind "Open Kitted Inventory".
 - Empty clothing slot shows armor (on).
 
 ## Compatibility
@@ -32,3 +32,5 @@ Requires Barely Core. Works with ModJS, JEI, REI and BEI.
 **Why do I see no accessory slots?** A slot appears once a mod or datapack provides an item for it.
 
 **Does clothing protect me?** No. Only armor does.
+
+**Does it change the inventory screen?** No. It adds a glyph to it and a popover beside it.

@@ -11,23 +11,32 @@ agreed. No blocks or entities, so no SMWTI or Jade integration.
 | `kitted-api/version-26.2` | plugin, item, helper, tag and renderer interfaces | Minecraft (no loader, no mod internals) |
 | `common` | visual-mode mask, slot merge rules, the default slot files | Java only |
 | `version-26.2` | slot loading, plugin discovery, self test | Minecraft, no loader |
-| `neoforge-26.2` | the mod: loading, storage, sync, screen, render hooks, `ServiceLoader` discovery | everything |
+| `neoforge-26.2` | the mod: loading, storage, sync, the inventory menu mixin, popover wiring, render hooks | everything |
 
 The API is its own Gradle source set, so it cannot see the mod's classes; `checkApiBoundary` also rejects loader imports.
 
 ## Order of work
 
-1. Done on NeoForge 26.2: API, slots, plugins, storage, sync, screen, rendering, scripting, recipe viewers, tests.
+1. Done on NeoForge 26.2: API, slots, plugins, storage, sync, popover, rendering, scripting, recipe viewers, tests.
 2. Next: play it, then release setup (icon, GitHub, CI, CurseForge, wiki).
 3. Then Forge and other Minecraft versions.
 
 ## Screen
 
-- Our own menu, opened by the server in place of the survival inventory; creative gets a button. The recipe book stays.
-- The Crafting tab is the same 2x2 grid with room for the recipe book; it is not a 3x3 grid.
+- Casey (2026-12-14): do not redraw the main inventory, people get angry. The vanilla screen stays; a glyph in the upper
+  left of the player view opens a popover.
+- The popover is drawn over the live vanilla screen, beside the panel on the left; when the left is taken (recipe book, a small window) under the panel, else above, else on the right, else over its edge. It holds the four clothing places with an eye button each, the accessory grid (scrolls) and the
+  global Armor / Clothing button. Armor stays in vanilla's slots.
+- Our slots are added to the vanilla `InventoryMenu` by a mixin, after its 46, so no vanilla slot number changes. There
+  are 64 (4 clothing, 60 accessory places), fixed because the menu is made once per player; what each one stands for
+  follows the slots that exist. The same mixin makes shift click aware of them and keeps double click from taking out
+  of them. A Forge build needs the same hook through its own mixin setup.
+- Shift click from the inventory goes to a clothing or accessory place only while the popover is open (the client tells the
+  server), and armor with a free armor slot stays vanilla.
+- Survival only. Creative and spectator have their own menus and no Kitted slots.
 - Barely Core 2026.12.1 has no eye, shirt or accessory glyphs. The buttons use stand-ins (ring arrows: armor, box:
-  clothing, barred circle: hidden), and empty accessory places are blank with the slot's name on hover. Replace them
-  when Core's atlas has the icons.
+  clothing, barred circle: hidden, menu lines: the opener), and empty accessory places are blank with the slot's name on
+  hover. Replace them when Core's atlas has the icons.
 
 ## Design notes
 

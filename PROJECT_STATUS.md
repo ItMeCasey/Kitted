@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-14
-Summary: Code is finished on NeoForge 26.2 and passes its server and client tests; it has not been played or released.
+Updated: 2026-12-15
+Summary: Code is finished on NeoForge 26.2 as a popover on the vanilla inventory and passes its server and client tests; it has not been played or released.
 Spend: none
 
 ## Foundation
@@ -19,11 +19,11 @@ Spend: none
 - [x] Server self test and client test (w:3)
 
 ## Screen and rendering
-- [x] Equipment tab with eye toggles and global toggle (w:5)
-- [x] Accessories and Crafting tabs (w:4)
+- [x] Slots added to the vanilla inventory menu by a mixin (w:4)
+- [x] Popover with glyph, eye buttons, global button and scrolling grid (w:5)
 - [x] Armor, clothing and hidden rendering (w:4)
 - [x] Accessory render layer (w:3)
-- [ ] Eye, clothing and accessory slot icons from Barely Core (w:2)
+- [~] Eye, clothing and accessory slot icons for Barely Core: drafted, not yet in Core (w:2)
 
 ## Compatibility and scripting
 - [x] ModJS global, events, types and docs (w:3)

@@ -1,4 +1,4 @@
-package com.itmecasey.kitted.client.screen;
+package com.itmecasey.kitted.client.popover;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;

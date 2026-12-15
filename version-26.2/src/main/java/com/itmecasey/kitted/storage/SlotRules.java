@@ -4,6 +4,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.itmecasey.kitted.api.KittedTags;
+import com.itmecasey.kitted.menu.EquippedContainer;
+import com.itmecasey.kitted.menu.KittedSlots;
 import com.itmecasey.kitted.slot.SlotRegistry;
 import com.itmecasey.kitted.visual.BodyPart;
 import net.minecraft.resources.Identifier;
@@ -25,11 +27,13 @@ public final class SlotRules {
     }
 
     /**
-     * Takes out what no longer has a place (its slot is gone or smaller, or its item left the slot's tag), for the
+     * Takes out what no longer has a place (its slot is gone, smaller, left out of the popover, or its item left the slot's tag), for the
      * caller to give back to the player. Call only when tags are loaded.
      */
     public static List<ItemStack> reclaim(KittedInventory inventory) {
-        return inventory.removeIf((slotId, entry) -> entry.index() >= size(slotId, false) || !KittedTags.fits(entry.stack(), slotId))
+        var places = new java.util.HashSet<>(KittedSlots.compute(false));
+        return inventory.removeIf((slotId, entry) -> !places.contains(new EquippedContainer.Place(slotId, entry.index()))
+                        || !KittedTags.fits(entry.stack(), slotId))
                 .stream().map(KittedInventory.Removed::stack).toList();
     }
 

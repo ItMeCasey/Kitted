@@ -1,13 +1,6 @@
 {
-  "container.kitted.inventory": "Inventory",
-  "key.kitted.open": "Open Kitted Inventory",
-  "key.category.kitted.general": "Kitted",
   "kitted.open": "Kitted",
-  "kitted.config.replace_inventory": "Replace the Inventory Screen",
   "kitted.config.empty_clothing_shows_armor": "Empty Clothing Slot Shows Armor",
-  "kitted.tab.equipment": "Equipment",
-  "kitted.tab.accessories": "Accessories",
-  "kitted.tab.crafting": "Crafting",
   "kitted.visual": "Visual: %s",
   "kitted.visual.part": "%s: %s",
   "kitted.visual.armor": "Armor",

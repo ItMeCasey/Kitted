@@ -1,4 +1,4 @@
-package com.itmecasey.kitted.client.screen;
+package com.itmecasey.kitted.client.popover;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;

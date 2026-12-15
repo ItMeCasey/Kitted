@@ -10,14 +10,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import com.itmecasey.kitted.menu.KittedMenu;
+import com.itmecasey.kitted.menu.KittedSlots;
 import com.itmecasey.kitted.neoforge.KittedAttachments;
-import com.itmecasey.kitted.neoforge.KittedMenus;
 import com.itmecasey.kitted.neoforge.KittedNetwork;
 import com.itmecasey.kitted.neoforge.KittedScripting;
 import com.itmecasey.kitted.net.VisualTogglePayload;
 import com.itmecasey.kitted.script.KittedScriptApi;
 import com.itmecasey.kitted.slot.SlotRegistry;
+import net.minecraft.world.inventory.Slot;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,7 +36,7 @@ final class ScriptSelfTest {
     private static final String SCRIPT = """
             Kitted.addSlot('kitted_js:token', 2)
             Kitted.addModifier('minecraft:blaze_rod', 'minecraft:max_health', 'js_health', 6, 'add_value')
-            Kitted.on('can_equip', e => { if (e.item() == 'minecraft:blaze_powder') e.cancel() })
+            Kitted.on('can_equip', e => { if (e.item() == 'minecraft:gold_nugget') e.cancel() })
             Kitted.on('equip', e => { if (e.item() == 'minecraft:blaze_rod') Kitted.addSlot('kitted_js:seen_equip', 1) })
             Kitted.on('tick', e => { throw new Error('broken on purpose (self test)') })
             """;
@@ -61,9 +61,6 @@ final class ScriptSelfTest {
         api.on("tick", event -> {
             throw new IllegalStateException("broken on purpose (self test)");
         });
-        api.on("can_equip", event -> {
-            if (event.stack().is(Items.BONE)) event.cancel();
-        });
         check("an unknown event is refused", !api.on("nothing", event -> {
         }));
         api.addModifier("minecraft:bone", "minecraft:max_health", "bone", 2, "add_value");
@@ -75,11 +72,12 @@ final class ScriptSelfTest {
         check("the equip event and a script modifier run, past a failing tick listener",
                 seen.contains("equip minecraft:bone kitted_test:extra") && player.getMaxHealth() == base + 2);
 
-        KittedMenu menu = new KittedMenu(KittedMenus.INVENTORY.get(), 1, player.getInventory(), SlotRegistry.all(),
-                () -> player.getData(KittedAttachments.INVENTORY));
-        boolean vetoed = menu.slots.stream().skip(KittedMenu.ACCESSORY_START)
-                .noneMatch(slot -> slot.mayPlace(new ItemStack(Items.BONE)));
-        check("can_equip can refuse", vetoed);
+        Slot ring = player.inventoryMenu.slots.get(KittedSlots.START + KittedSlots.CLOTHING);
+        check("a ring place takes a nugget", ring.mayPlace(new ItemStack(Items.GOLD_NUGGET)));
+        api.on("can_equip", event -> {
+            if (event.stack().is(Items.GOLD_NUGGET)) event.cancel();
+        });
+        check("can_equip can refuse", !ring.mayPlace(new ItemStack(Items.GOLD_NUGGET)));
 
         KittedNetwork.toggle(player, new VisualTogglePayload(1));
         check("the visual event and reads follow the toggle", seen.contains("visual kitted:clothing_chest")
@@ -111,10 +109,8 @@ final class ScriptSelfTest {
             EventHooks.firePlayerTickPost(player);
             check("ModJS: the equip event and modifier run, past a throwing listener",
                     KittedScripting.API.slots().contains("kitted_js:seen_equip") && player.getMaxHealth() == base + 6);
-            KittedMenu menu = new KittedMenu(KittedMenus.INVENTORY.get(), 1, player.getInventory(), SlotRegistry.all(),
-                    () -> player.getData(KittedAttachments.INVENTORY));
-            check("ModJS: can_equip can refuse", menu.slots.stream().skip(KittedMenu.ACCESSORY_START)
-                    .noneMatch(slot -> slot.mayPlace(new ItemStack(Items.BLAZE_POWDER))));
+            Slot ring = player.inventoryMenu.slots.get(KittedSlots.START + KittedSlots.CLOTHING);
+            check("ModJS: can_equip can refuse", !ring.mayPlace(new ItemStack(Items.GOLD_NUGGET)));
 
             // Without the script file, a reload must leave nothing of it behind.
             Files.delete(script);

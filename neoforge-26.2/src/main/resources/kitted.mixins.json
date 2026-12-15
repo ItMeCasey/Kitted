@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.itmecasey.kitted.neoforge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "InventoryMenuMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import com.itmecasey.kitted.api.KittedTags;
 import com.itmecasey.kitted.api.SlotDefinition;
+import com.itmecasey.kitted.menu.KittedSlots;
 import com.itmecasey.kitted.visual.BodyPart;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -56,6 +57,7 @@ public final class SlotRegistry {
             return reserved;
         });
         slots = SlotMerger.merge(all);
+        KittedSlots.invalidate();
     }
 
     public static List<SlotType> all() {
@@ -65,17 +67,37 @@ public final class SlotRegistry {
     /** What the server sent this client. Kept apart from the server's own list, which shares the process in singleplayer. */
     public static void setClient(List<SlotType> synced) {
         clientSlots = List.copyOf(synced);
+        KittedSlots.invalidate();
     }
 
     public static List<SlotType> all(boolean clientSide) {
         return clientSide ? clientSlots : slots;
     }
 
-    /** The slots a player sees: those with room and at least one item in their tag. Call after tags are loaded. */
+    /** The slots the server shows: with room, and with at least one item in their tag. Call after tags are loaded. */
     public static List<SlotType> visible() {
-        return slots.stream()
-                .filter(slot -> slot.size() > 0 && BuiltInRegistries.ITEM
-                        .getTagOrEmpty(KittedTags.slot(Identifier.parse(slot.id()))).iterator().hasNext())
-                .toList();
+        return visible(false);
+    }
+
+    /**
+     * The slots on screen. The server works them out from its tags and caps them at what the popover can hold; the client
+     * shows exactly what the server sent.
+     */
+    public static List<SlotType> visible(boolean clientSide) {
+        if (clientSide) return clientSlots;
+        List<SlotType> shown = new ArrayList<>();
+        int places = 0;
+        for (SlotType slot : slots) {
+            boolean tagged = BuiltInRegistries.ITEM.getTagOrEmpty(KittedTags.slot(Identifier.parse(slot.id()))).iterator().hasNext();
+            if (slot.size() <= 0 || !tagged) continue;
+            if (places + slot.size() > KittedSlots.ACCESSORIES) {
+                LOGGER.warn("Accessory slot {} does not fit in the popover ({} places at most) and is left out", slot.id(),
+                        KittedSlots.ACCESSORIES);
+                continue;
+            }
+            places += slot.size();
+            shown.add(slot);
+        }
+        return List.copyOf(shown);
     }
 }
