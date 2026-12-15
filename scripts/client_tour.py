@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ISOLATED = r"C:\Users\casey\.claude\tools\launch-isolated.ps1"
+ISOLATED = (__import__("os").path.expanduser("~") + '\\.claude\\tools\\launch-isolated.ps1')
 DESKTOP = "KittedTest"
 LOG = Path(os.environ["LOCALAPPDATA"]) / "launch-isolated" / f"{DESKTOP}.log"
 OPTIONS = ("soundCategory_master:0.0\npauseOnLostFocus:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\n"
@@ -38,7 +38,7 @@ def main():
     (run / "options.txt").write_text(OPTIONS.replace("guiScale:2", f"guiScale:{scale}"))
     shutil.rmtree(run / "screenshots", ignore_errors=True)
 
-    gradle = '"C:\\Program Files\\Git\\usr\\bin\\bash.exe" /c/Users/casey/.claude/tools/gradle-slot.sh ./gradlew'
+    gradle = ('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" ' + __import__("os").path.expanduser("~").replace("\\", "/") + '/.claude/tools/gradle-slot.sh ./gradlew')
     if args.mods == "bei":
         jars = sorted((ROOT.parent / "BEI/versions/mc26.2/neoforge/build/libs").glob("bei-neoforge-26.2-*.jar"),
                       key=lambda p: p.stat().st_mtime)
