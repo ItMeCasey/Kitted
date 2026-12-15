@@ -57,6 +57,8 @@ jobs:
           # Java 8 is for Forge's server launcher; the last version listed runs Gradle.
           java-version: |
             8
+            17
+            21
             ${{ matrix.java }}
       # Keeps downloaded plugins and libraries between runs; only runs on main save them.
       - uses: gradle/actions/setup-gradle@v5
@@ -64,7 +66,7 @@ jobs:
         run: |
           mkdir -p ~/.gradle/init.d
           cp .github/scripts/mirror.init.gradle ~/.gradle/init.d/
-          echo "org.gradle.java.installations.fromEnv=JAVA_HOME_8_X64" >> ~/.gradle/gradle.properties
+          echo "org.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64" >> ~/.gradle/gradle.properties
       - run: chmod +x ${{ matrix.layer }}/gradlew
       # The modding Mavens now and then fail to answer GitHub's runners, so a failed build is tried again.
       - name: Build and unit tests
