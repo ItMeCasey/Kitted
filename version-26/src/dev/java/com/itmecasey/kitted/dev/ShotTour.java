@@ -296,7 +296,8 @@ public final class ShotTour {
 
     /** A left click at a screen point, through the same hooks the mouse handler calls. */
     static void click(Minecraft mc, int[] at, int modifiers) {
-        MouseButtonEvent event = new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(0, modifiers));
+        MouseButtonEvent event = new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT,
+                modifiers == 0 ? 0 : com.mojang.blaze3d.platform.InputConstants.MOD_SHIFT));
         Dev.client.click(com.itmecasey.kitted.compat.ClientCompat.screen(mc), event);
     }
 

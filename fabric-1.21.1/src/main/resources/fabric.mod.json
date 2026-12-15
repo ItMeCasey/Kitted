@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "kitted",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.itmecasey.kitted.fabric.KittedFabric"],
+    "client": ["com.itmecasey.kitted.fabric.client.KittedFabricClient"],
+    "fabric-gametest": ["com.itmecasey.kitted.fabric.dev.PlaceholderTest"]
+  },
+  "mixins": ["kitted.mixins.json"],
+  "accessWidener": "kitted.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~${minecraft}",
+    "fabric-api": "*",
+    "barelycore": ">=2026.12.4"
+  },
+  "suggests": {
+    "modjs": "*"
+  }
+}

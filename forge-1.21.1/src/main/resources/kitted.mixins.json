@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.itmecasey.kitted.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "InventoryMenuMixin"
+  ],
+  "client": [
+    "HumanoidArmorLayerMixin",
+    "CustomHeadLayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
