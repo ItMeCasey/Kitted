@@ -18,7 +18,7 @@ sourceSets {
         java.srcDir '../version-26/src/test/java'
     }
     main {
-        java.srcDirs '../common/src/main/java', '../version-26/src/main/java', '../version-26.2/src/main/java', '../kitted-api/common/src/main/java',
+        java.srcDirs '../common/src/main/java', '../version-26/src/main/java', '../forge-26/src/main/java', '../version-26.2/src/main/java', '../kitted-api/common/src/main/java',
                 '../kitted-api/version-26/src/main/java'
         resources.srcDirs '../common/src/main/resources'
     }
@@ -132,6 +132,6 @@ tasks.named('check') { dependsOn checkApiBoundary }
 // Development tools (the self test, the screenshot tour) only build with -PdevTools, so a normal build never has them.
 if (project.hasProperty('devTools')) {
     sourceSets.main.java.srcDir '../version-26/src/dev/java'
-    sourceSets.main.java.srcDir 'src/dev/java'
+    sourceSets.main.java.srcDir '../forge-26/src/dev/java'
     sourceSets.main.resources.srcDir '../version-26/src/dev/resources'
 }
