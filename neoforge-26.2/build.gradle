@@ -130,8 +130,8 @@ repositories {
     }
 }
 
-// Recipe viewers, all optional. -PdevMods=jei|rei|bei puts one into the dev client (BEI takes the mod id jei, so never
-// jei and bei together). ModJS: -PmodjsJar=<path to its jar>.
+// Recipe viewers, all optional. -PdevMods=jei|rei or -PbeiJar=<path> puts one into the dev client (BEI takes the mod id
+// jei, so never jei and bei together). ModJS: -PmodjsJar=<path to its jar>.
 repositories {
     maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
     maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
@@ -152,7 +152,7 @@ dependencies {
         localRuntime "curse.maven:architectury-api-419699:9111233"
         localRuntime "curse.maven:cloth-config-348521:8269700"
     }
-    if (devMods.contains('bei')) localRuntime "com.itmecasey:bei:26.2-neoforge-2026.11.7"
+    if (project.hasProperty('beiJar')) localRuntime files(project.property('beiJar'))
     if (project.hasProperty('modjsJar')) localRuntime files(project.property('modjsJar'))
 }
 sourceSets.main.java.srcDir '../version-26.2/src/jei/java'

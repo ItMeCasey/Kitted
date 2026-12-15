@@ -35,6 +35,9 @@ public final class KittedRenderData {
     /** A worn elytra whose chest place shows something else: its wings are still drawn. */
     public static final ContextKey<ItemStack> WINGS = new ContextKey<>(Identifier.fromNamespaceAndPath("kitted", "wings"));
 
+    /** Whether the player shows a cape, saved while it is switched off beside drawn wings. */
+    public static final ContextKey<Boolean> CAPE = new ContextKey<>(Identifier.fromNamespaceAndPath("kitted", "cape"));
+
     private KittedRenderData() {
     }
 
@@ -67,6 +70,8 @@ public final class KittedRenderData {
                 case FEET -> state.feetEquipment = drawable(stack, EquipmentSlot.FEET);
             }
         }
+        state.setRenderData(CAPE, wings != null && state.showCape);
+        if (wings != null) state.showCape = false;
         return wings;
     }
 

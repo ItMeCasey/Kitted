@@ -44,6 +44,8 @@ public final class EquipmentSlotView extends Slot {
         if (behavior != null && !behavior.canEquip(stack, new SlotContext(wearer, place.slotId(), place.index()))) {
             return false;
         }
+        // Scripts are the server's: in singleplayer they would otherwise also run for the client's prediction.
+        if (wearer.level().isClientSide()) return true;
         return ScriptHooks.fire("can_equip", wearer, place.slotId().toString(), place.index(), stack);
     }
 

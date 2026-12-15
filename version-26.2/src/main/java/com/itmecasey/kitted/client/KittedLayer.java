@@ -30,9 +30,13 @@ public final class KittedLayer extends RenderLayer<AvatarRenderState, PlayerMode
         ItemStack elytra = state.getRenderData(KittedRenderData.WINGS);
         if (elytra != null) {
             ItemStack chest = state.chestEquipment;
+            boolean cape = state.showCape;
             state.chestEquipment = elytra;
+            // The wings take their texture from the cape, if the player shows one.
+            state.showCape = Boolean.TRUE.equals(state.getRenderData(KittedRenderData.CAPE));
             wings.submit(poseStack, collector, lightCoords, state, yRot, xRot);
             state.chestEquipment = chest;
+            state.showCape = cape;
         }
         List<KittedRenderData.Worn> worn = state.getRenderData(KittedRenderData.ACCESSORIES);
         if (worn == null || state.isInvisible) return;

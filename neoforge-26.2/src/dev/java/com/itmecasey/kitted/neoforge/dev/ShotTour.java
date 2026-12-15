@@ -70,6 +70,9 @@ final class ShotTour {
             mc.options.pauseOnLostFocus = false;
             script(mc);
         }
+        // Toasts and chat cover the screen and would be in the frames.
+        mc.gui.toastManager().clear();
+        mc.gui.hud.getChat().clearMessages(false);
         if (waiting-- > 0 || STEPS.isEmpty()) return;
         Step step = STEPS.poll();
         try {
@@ -304,8 +307,6 @@ final class ShotTour {
     }
 
     private static void shot(Minecraft mc, String name) {
-        mc.gui.hud.getChat().clearMessages(false);
-        mc.gui.toastManager().clear();
         Screenshot.grab(mc.gameDirectory, "kitted_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1,
                 message -> LOG.info("KITTED-SHOTS saved {}", name));
     }

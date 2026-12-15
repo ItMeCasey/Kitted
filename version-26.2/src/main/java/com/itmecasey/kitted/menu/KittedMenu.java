@@ -203,7 +203,9 @@ public final class KittedMenu extends AbstractCraftingMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return player.isAlive();
+        // As the vanilla inventory: closing on death would move the cursor and grid into an inventory already dropped,
+        // and they would be lost. The game drops them itself when the dead player is removed.
+        return true;
     }
 
     @Override

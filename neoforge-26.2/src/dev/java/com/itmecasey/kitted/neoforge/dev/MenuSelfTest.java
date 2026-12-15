@@ -76,6 +76,10 @@ final class MenuSelfTest {
         check("shift click takes the whole result", player.getInventory().countItem(Items.OAK_PLANKS) == 4
                 && menu.slots.get(KittedMenu.GRID_START).getItem().isEmpty());
 
+        player.setHealth(0);
+        check("a death does not close the menu", menu.stillValid(player));
+        player.setHealth(20);
+
         menu.slots.get(KittedMenu.GRID_START).set(new ItemStack(Items.APPLE));
         menu.removed(player);
         check("closing returns what was in the grid", player.getInventory().countItem(Items.APPLE) == 1);

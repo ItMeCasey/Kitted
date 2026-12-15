@@ -36,7 +36,12 @@ def main():
     shutil.rmtree(run / "screenshots", ignore_errors=True)
 
     gradle = '"C:\\Program Files\\Git\\usr\\bin\\bash.exe" /c/Users/casey/.claude/tools/gradle-slot.sh ./gradlew'
-    mods = f" -PdevMods={args.mods}" if args.mods else ""
+    if args.mods == "bei":
+        jars = sorted((ROOT.parent / "BEI/versions/mc26.2/neoforge/build/libs").glob("bei-neoforge-26.2-*.jar"),
+                      key=lambda p: p.stat().st_mtime)
+        mods = f' -PbeiJar="{jars[-1]}"'
+    else:
+        mods = f" -PdevMods={args.mods}" if args.mods else ""
     command = f'cd /d "{folder}" && set "KITTED_SHOTS=1"&& {gradle} runClient --no-daemon -PdevTools{mods}'
     state = LOG.with_suffix(".json")
     state.unlink(missing_ok=True)
@@ -66,12 +71,14 @@ def main():
         if launcher.poll() is None:
             launcher.kill()
 
-    (run / "client_tour.log").write_text("\n".join(text), encoding="utf-8")
+    (run / f"client_tour{args.mods}.log").write_text("\n".join(text), encoding="utf-8")
     for line in text:
         if "KITTED-SHOTS" in line:
             print(line[line.index("KITTED-SHOTS"):])
     shots = sorted(p.name for p in (run / "screenshots").glob("*.png"))
     print(f"{len(shots)} screenshots")
+    if args.mods:
+        shutil.copytree(run / "screenshots", run / f"screenshots-{args.mods}", dirs_exist_ok=True)
     ok = any(f"{DONE} failures=0" in line for line in text)
     print("TOUR PASS" if ok else "TOUR FAIL")
     sys.exit(0 if ok else 1)

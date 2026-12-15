@@ -37,6 +37,9 @@ public final class KittedInventory {
     private final EquipmentTracker tracker = new EquipmentTracker();
     private final NavigableMap<Identifier, NavigableMap<Integer, ItemStack>> slots = new TreeMap<>();
     private int visualModeMask = VisualModeMask.DEFAULT;
+    /** The wearer's health at the last server tick, so that a login can give it back. */
+    private float health;
+    private boolean looked;
 
     public ItemStack get(Identifier slotId, int index) {
         NavigableMap<Integer, ItemStack> stacks = slots.get(slotId);
@@ -91,6 +94,21 @@ public final class KittedInventory {
         return tracker;
     }
 
+    public float health() {
+        return health;
+    }
+
+    public void setHealth(float value) {
+        health = value;
+    }
+
+    /** True the first time it is asked of this object, which is the first tick after a load. */
+    public boolean firstLook() {
+        boolean first = !looked;
+        looked = true;
+        return first;
+    }
+
     public int visualModeMask() {
         return visualModeMask;
     }
@@ -106,6 +124,7 @@ public final class KittedInventory {
 
     public void save(ValueOutput output) {
         output.putInt("visual_mode_mask", visualModeMask);
+        output.putFloat("health", health);
         ValueOutput.ValueOutputList list = output.childrenList("items");
         slots.forEach((slotId, stacks) -> stacks.forEach((index, stack) -> {
             if (stack.isEmpty()) return;
@@ -143,6 +162,7 @@ public final class KittedInventory {
     public void load(ValueInput input) {
         slots.clear();
         setVisualModeMask(input.getIntOr("visual_mode_mask", VisualModeMask.DEFAULT));
+        health = input.getFloatOr("health", 0);
         for (ValueInput entry : input.childrenListOrEmpty("items")) {
             Identifier slotId = Identifier.tryParse(entry.getStringOr("slot", ""));
             int index = entry.getIntOr("index", -1);

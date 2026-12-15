@@ -71,12 +71,15 @@ final class TrackerSelfTest {
         tick(player);
         check("a reload reapplies without events", DevPlugin.equipped == 2 && DevPlugin.unequipped == 1 && player.getMaxHealth() == 24);
 
+        player.setHealth(player.getMaxHealth());
+        tick(player);
         ServerPlayer relogged = player(server, "relogged");
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, server.registryAccess());
         player.saveWithoutId(output);
         relogged.load(TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), output.buildResult()));
         tick(relogged);
         check("a login applies modifiers without equip events", DevPlugin.equipped == 2 && relogged.getMaxHealth() == 24);
+        check("health above the base maximum survives a login", relogged.getHealth() == 24);
 
         CommonHooks.onLivingDrops(player, player.damageSources().generic(), new ArrayList<ItemEntity>(), false);
         check("death unequips at once", DevPlugin.unequipped == 2 && player.getMaxHealth() == 20);

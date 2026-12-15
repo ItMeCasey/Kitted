@@ -64,6 +64,15 @@ final class StorageSelfTest {
                 && player.getInventory().countItem(Items.GOLD_NUGGET) == 1 && player.getInventory().countItem(Items.DIRT) == 1);
         check("fitting stacks stay", inventory.get(RING, 1).is(Items.GOLD_NUGGET) && inventory.get(HAT, 0).is(Items.LEATHER_HELMET));
 
+        ServerPlayer crowded = player("crowded");
+        crowded.getAbilities().instabuild = true;
+        for (int i = 0; i < 36; i++) crowded.getInventory().setItem(i, new ItemStack(Items.STONE));
+        crowded.getData(KittedAttachments.INVENTORY).set(CAPE, 0, new ItemStack(Items.DIRT));
+        StorageEvents.reclaim(crowded);
+        check("a creative player with no room gets the stack dropped, not deleted", server.overworld()
+                .getEntitiesOfClass(ItemEntity.class, crowded.getBoundingBox().inflate(8))
+                .stream().anyMatch(item -> item.getItem().is(Items.DIRT)));
+
         keepInventory(true);
         check("keepInventory drops nothing", die(player).isEmpty() && inventory.get(RING, 1).is(Items.GOLD_NUGGET));
         KittedInventory kept = respawn(player).getData(KittedAttachments.INVENTORY);
