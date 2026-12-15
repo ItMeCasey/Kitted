@@ -1,0 +1,39 @@
+name: Feature request
+description: An idea for something Kitted could do.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      placeholder: A slot for a second cape.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+      description: What you're trying to do in game, and what you do now instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What part of Kitted is it about?
+      options:
+        - The popover
+        - Clothing and the armor, clothing and hidden choice
+        - Accessory slots
+        - Datapacks and tags
+        - The Java API
+        - Scripting (ModJS or KubeJS)
+        - Compatibility with another mod
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: mockup
+    attributes:
+      label: Sketch or example
+      description: A mockup, a screenshot from another mod, or a short description of how it would work.

@@ -1,0 +1,66 @@
+name: Slots, clothing or accessories
+description: A slot does not show, an item will not go in, items went missing, or the character shows the wrong thing.
+title: "[Slots] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kitted adds no items of its own: which items fit a clothing or accessory slot comes from item tags in mods and
+        datapacks. Say which mod or datapack the item and the slot come from.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Which slot, which item, and what you expected.
+      placeholder: The ring slot is not in the popover although a ring mod is installed.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - A slot does not show in the popover
+        - An item will not go into a slot
+        - Items were lost or came back to the inventory
+        - The character shows armor, clothing or nothing wrongly
+        - An accessory model is missing or in the wrong place
+        - A script (ModJS or KubeJS) does not work
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Kitted version
+    validations:
+      required: true
+  - type: input
+    id: loader
+    attributes:
+      label: Loader and Minecraft version
+      placeholder: NeoForge 26.2
+    validations:
+      required: true
+  - type: textarea
+    id: definition
+    attributes:
+      label: The slot or tag file, or your script
+      description: |
+        The contents of the `accessory_slots/*.json` file, the item tag (`<namespace>:slots/<name>`) or the script involved,
+        and the datapack or mod it is in.
+      render: text
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: Mods that add items, slots or screens to the inventory, and recipe or item list mods.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        `logs/latest.log`. Slot files that could not be read are reported there. For a long log, upload it to
+        https://mclo.gs or a GitHub gist and paste the link.
+      render: text

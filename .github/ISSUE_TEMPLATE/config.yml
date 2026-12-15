@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: For mod and pack makers
+    url: https://github.com/ItMeCasey/Kitted/blob/main/docs/api.md
+    about: Slot files, item tags and the Java API. Read this first if a slot or an item does not show up.
+  - name: Scripting
+    url: https://github.com/ItMeCasey/Kitted/blob/main/docs/scripting.md
+    about: The Kitted global for ModJS and KubeJS.
+  - name: Compatibility
+    url: https://github.com/ItMeCasey/Kitted/blob/main/docs/compatibility.md
+    about: Which mods Kitted works with, and what it does not cover.
