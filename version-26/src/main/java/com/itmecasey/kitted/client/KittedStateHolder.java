@@ -1,6 +1,5 @@
-package com.itmecasey.kitted.mixin;
+package com.itmecasey.kitted.client;
 
-import com.itmecasey.kitted.client.KittedRenderData;
 
 /** Added to the avatar render state by a mixin: nothing else gives it a place for extra data on Forge and Fabric. */
 public interface KittedStateHolder {

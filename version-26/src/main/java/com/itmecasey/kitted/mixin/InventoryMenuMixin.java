@@ -1,8 +1,8 @@
-package com.itmecasey.kitted.forge.mixin;
+package com.itmecasey.kitted.mixin;
 
 import java.util.Optional;
 
-import com.itmecasey.kitted.saved.SavedStore;
+import com.itmecasey.kitted.storage.KittedStore;
 import com.itmecasey.kitted.menu.KittedSlots;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class InventoryMenuMixin {
     @Inject(method = "<init>", at = @At("RETURN"))
     private void kitted$addSlots(Inventory inventory, boolean active, Player owner, CallbackInfo info) {
-        KittedSlots.add((AbstractContainerMenu) (Object) this, owner, SavedStore::of);
+        KittedSlots.add((AbstractContainerMenu) (Object) this, owner, KittedStore::of);
     }
 
     @Inject(method = "quickMoveStack", at = @At("HEAD"), cancellable = true)

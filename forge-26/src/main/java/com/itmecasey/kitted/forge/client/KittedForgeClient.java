@@ -6,7 +6,7 @@ import com.itmecasey.kitted.client.KittedRenderData;
 import com.itmecasey.kitted.client.popover.Popover;
 import com.itmecasey.kitted.net.KittedNet;
 import com.itmecasey.kitted.saved.ClientEquipment;
-import com.itmecasey.kitted.forge.KittedStateHolder;
+import com.itmecasey.kitted.client.KittedStateHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.entity.EntityRenderer;

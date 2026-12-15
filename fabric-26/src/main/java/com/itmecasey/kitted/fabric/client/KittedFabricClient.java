@@ -4,14 +4,14 @@ import com.itmecasey.kitted.client.ClientSettings;
 import com.itmecasey.kitted.client.KittedLayer;
 import com.itmecasey.kitted.client.KittedRenderData;
 import com.itmecasey.kitted.client.popover.Popover;
-import com.itmecasey.kitted.mixin.KittedStateHolder;
+import com.itmecasey.kitted.client.KittedStateHolder;
 import com.itmecasey.kitted.net.KittedNet;
 import com.itmecasey.kitted.plugin.PluginLoader;
 import com.itmecasey.kitted.saved.ClientEquipment;
 import com.itmecasey.barelycore.api.config.BarelyCoreConfigs;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -39,7 +39,7 @@ public final class KittedFabricClient implements ClientModInitializer {
                 return ((KittedStateHolder) state).kitted$extras();
             }
         };
-        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) {
                 helper.register(new KittedLayer(avatar, context.getModelSet(), context.getEquipmentRenderer()));
             }
@@ -55,11 +55,11 @@ public final class KittedFabricClient implements ClientModInitializer {
                             KittedNet::toServer, KittedNet::toServer),
                     widget -> Screens.getWidgets(screen).add(widget));
             ScreenEvents.remove(screen).register(closing -> Popover.detach(closing));
-            ScreenEvents.beforeRender(screen).register((s, graphics, mouseX, mouseY, delta) -> {
+            ScreenEvents.afterBackground(screen).register((s, graphics, mouseX, mouseY, delta) -> {
                 Popover popover = Popover.current();
                 if (popover != null) popover.extractBackground(graphics);
             });
-            ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) -> {
+            ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> {
                 Popover popover = Popover.current();
                 if (popover != null) popover.extractTooltip(graphics, mouseX, mouseY);
             });

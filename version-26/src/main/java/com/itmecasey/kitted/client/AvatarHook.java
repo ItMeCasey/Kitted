@@ -1,6 +1,5 @@
-package com.itmecasey.kitted.forge.client;
+package com.itmecasey.kitted.client;
 
-import com.itmecasey.kitted.client.KittedRenderData;
 import com.itmecasey.kitted.saved.ClientEquipment;
 import com.itmecasey.kitted.storage.KittedInventory;
 import net.minecraft.client.Minecraft;
@@ -9,8 +8,8 @@ import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
 
 /** Called by the mixin on the player renderer. Kept out of the mixin class so that it can be a normal class. */
-public final class ForgeRenderHook {
-    private ForgeRenderHook() {
+public final class AvatarHook {
+    private AvatarHook() {
     }
 
     public static void extract(Avatar avatar, AvatarRenderState state) {

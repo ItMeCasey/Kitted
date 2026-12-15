@@ -264,6 +264,11 @@ public final class Popover {
         return !(slotAt(x, y) instanceof EquipmentSlotView);
     }
 
+    /** True over one of the popover's slots. Vanilla (not Forge's patched copy) counts a click there as outside the screen. */
+    public boolean onSlot(double x, double y) {
+        return open && slotAt(x, y) instanceof EquipmentSlotView;
+    }
+
     private Slot slotAt(double x, double y) {
         for (Slot slot : screen.getMenu().slots) {
             int sx = screen.leftPos + slot.x;

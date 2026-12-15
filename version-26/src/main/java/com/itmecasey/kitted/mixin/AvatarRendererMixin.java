@@ -1,6 +1,6 @@
-package com.itmecasey.kitted.forge.mixin;
+package com.itmecasey.kitted.mixin;
 
-import com.itmecasey.kitted.forge.client.ForgeRenderHook;
+import com.itmecasey.kitted.client.AvatarHook;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Avatar;
@@ -15,6 +15,6 @@ abstract class AvatarRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
             at = @At("RETURN"))
     private void kitted$extract(Avatar avatar, AvatarRenderState state, float partialTick, CallbackInfo info) {
-        ForgeRenderHook.extract(avatar, state);
+        AvatarHook.extract(avatar, state);
     }
 }

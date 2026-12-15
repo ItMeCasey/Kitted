@@ -6,7 +6,7 @@ import com.itmecasey.kitted.saved.EquipmentSync;
 import com.itmecasey.kitted.slot.SlotReloader;
 import com.itmecasey.kitted.storage.KittedStore;
 import com.itmecasey.kitted.storage.StorageLogic;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -23,7 +23,7 @@ public final class FabricEvents {
     }
 
     public static void register() {
-        ResourceLoader.get(PackType.SERVER_DATA).registerReloader(
+        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(
                 Identifier.fromNamespaceAndPath(KittedFabric.ID, "accessory_slots"), new SlotReloader());
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register(
                 (player, joined) -> StorageLogic.onDatapackSync(player, slots -> KittedNet.toPlayer(player, slots)));
@@ -40,7 +40,7 @@ public final class FabricEvents {
         // The client needs a player's equipment at these moments, and when it starts to see another player.
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sendOwn(handler.getPlayer()));
         ServerPlayerEvents.AFTER_RESPAWN.register((original, respawned, alive) -> sendOwn(respawned));
-        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> sendOwn(player));
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> sendOwn(player));
         EntityTrackingEvents.START_TRACKING.register((tracked, viewer) -> {
             if (tracked instanceof ServerPlayer target) EquipmentSync.sendTo(viewer, target);
         });

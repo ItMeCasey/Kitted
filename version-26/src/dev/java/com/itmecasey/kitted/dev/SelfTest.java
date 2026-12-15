@@ -79,7 +79,7 @@ public final class SelfTest {
             LOGGER.info("SELFTEST PASS {}", name);
         } else {
             failures++;
-            LOGGER.error("SELFTEST FAIL {} (slots {})", name, SlotRegistry.all());
+            LOGGER.error("SELFTEST FAIL {} (visible {}, all {})", name, SlotRegistry.visible(), SlotRegistry.all());
         }
     }
 }
