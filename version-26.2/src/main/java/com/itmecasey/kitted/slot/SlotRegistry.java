@@ -1,0 +1,58 @@
+package com.itmecasey.kitted.slot;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import com.itmecasey.kitted.api.KittedTags;
+import com.itmecasey.kitted.api.SlotDefinition;
+import com.itmecasey.kitted.visual.BodyPart;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** The server's merged accessory slots: datapack definitions plus plugin definitions. */
+public final class SlotRegistry {
+    private static final Logger LOGGER = LoggerFactory.getLogger("Kitted");
+    private static final Set<String> CLOTHING = Arrays.stream(BodyPart.values())
+            .map(BodyPart::clothingSlotId).collect(Collectors.toUnmodifiableSet());
+
+    private static volatile List<SlotDefinition> pluginDefinitions = List.of();
+    private static volatile List<SlotType> slots = List.of();
+
+    private SlotRegistry() {
+    }
+
+    public static void setPluginDefinitions(Collection<SlotDefinition> definitions) {
+        pluginDefinitions = List.copyOf(definitions);
+    }
+
+    /** Called on each datapack load. */
+    public static void load(Collection<SlotDefinition> datapackDefinitions) {
+        List<SlotDefinition> all = new ArrayList<>(datapackDefinitions);
+        all.addAll(pluginDefinitions);
+        all.removeIf(definition -> {
+            boolean reserved = CLOTHING.contains(definition.id());
+            if (reserved) LOGGER.warn("{} defines {}, which is a clothing slot; ignored", definition.source(), definition.id());
+            return reserved;
+        });
+        slots = SlotMerger.merge(all);
+        LOGGER.info("Loaded {} accessory slots", slots.size());
+    }
+
+    public static List<SlotType> all() {
+        return slots;
+    }
+
+    /** The slots a player sees: those with room and at least one item in their tag. Call after tags are loaded. */
+    public static List<SlotType> visible() {
+        return slots.stream()
+                .filter(slot -> slot.size() > 0 && BuiltInRegistries.ITEM
+                        .getTagOrEmpty(KittedTags.slot(Identifier.parse(slot.id()))).iterator().hasNext())
+                .toList();
+    }
+}

@@ -1,22 +1,22 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-14
-Summary: Accessory, armor and clothing slot mod; NeoForge 26.2 scaffold and API draft are waiting for review.
+Summary: Accessory, armor and clothing slot mod; NeoForge 26.2 loads and merges slots and finds plugins; storage is next.
 Spend: none
 
 ## Foundation
 - [x] Project layout with NeoForge 26.2 module and kitted-api artifact (w:2)
-- [~] Public API draft, awaiting review (w:3)
+- [x] Public API draft (w:3)
 - [x] Visual-mode mask with unit tests (w:1)
-- [~] Accessory slot JSON schema and sample datapack (w:1)
+- [x] Accessory slot JSON schema and sample datapack (w:1)
 
 ## Core
-- [ ] Datapack slot loading and deterministic merging (w:3)
-- [ ] ServiceLoader plugin discovery with per-plugin error isolation (w:2)
+- [x] Datapack slot loading and deterministic merging (w:3)
+- [x] ServiceLoader plugin discovery with per-plugin error isolation (w:2)
 - [ ] Clothing and accessory storage, respawn and keepInventory (w:4)
 - [ ] Networking and sync (w:4)
 - [ ] Attribute modifiers, equip events and ticking (w:3)
-- [ ] Headless self test (w:2)
+- [~] Headless self test, to grow with each feature (w:2)
 
 ## Screen and rendering
 - [ ] Equipment tab with eye toggles and global toggle (w:5)

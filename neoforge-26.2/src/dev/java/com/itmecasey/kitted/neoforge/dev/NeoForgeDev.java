@@ -1,0 +1,18 @@
+package com.itmecasey.kitted.neoforge.dev;
+
+import com.itmecasey.kitted.dev.SelfTest;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+
+/** Development hooks, built only with -PdevTools. */
+public final class NeoForgeDev {
+    private NeoForgeDev() {
+    }
+
+    public static void install() {
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
+            SelfTest.run(event.getServer());
+            event.getServer().halt(false);
+        });
+    }
+}

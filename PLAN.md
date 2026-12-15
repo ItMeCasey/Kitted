@@ -9,7 +9,8 @@ agreed. No blocks or entities, so no SMWTI or Jade integration.
 |---|---|---|
 | `kitted-api/common` | `SlotDefinition`, `MergePolicy` | Java only |
 | `kitted-api/version-26.2` | plugin, item, helper, tag and renderer interfaces | Minecraft (no loader, no mod internals) |
-| `common` | visual-mode mask and later the slot merge rules | Java only |
+| `common` | visual-mode mask, slot merge rules, the default slot files | Java only |
+| `version-26.2` | slot loading, plugin discovery, self test | Minecraft, no loader |
 | `neoforge-26.2` | the mod: loading, storage, sync, screen, render hooks, `ServiceLoader` discovery | everything |
 
 The API is its own Gradle source set, so it cannot see the mod's classes; `checkApiBoundary` also rejects loader imports.
@@ -41,7 +42,12 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
 - The global button leaves hidden parts hidden.
 - The screen requires Barely Core, for its widgets and glyphs.
 
-## Open questions
+## Merging
 
-1. May several mods or datapacks contribute to one slot id (for example `kitted:ring`), merging size, priority and icon?
-   If so, whose `max_size` wins?
+Every pack's copy of `data/<ns>/accessory_slots/<name>.json` is read, so mods and datapacks add to a slot; they do not
+replace it. Plugin definitions join the same merge.
+
+- The winner is the highest priority, ties broken by source (pack id) alphabetically.
+- Size: the highest size asked for, plus every `"merge_policy": "add"` size, limited to `max_size`.
+- `icon` and `max_size`: from the first definition, in winner order, that sets one (`max_size` defaults to 16).
+- The clothing slot ids are reserved.

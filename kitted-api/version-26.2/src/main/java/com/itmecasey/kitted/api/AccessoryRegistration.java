@@ -11,6 +11,6 @@ public interface AccessoryRegistration {
     /** Gives behavior to an item you do not own, including vanilla ones. */
     void registerBehavior(Item item, IAccessoryItem behavior);
 
-    /** Gives behavior to every item in a tag. A behavior registered for the item itself wins. */
+    /** Gives behavior to every item in a tag. A behavior registered for the item, or the item's own, wins. */
     void registerBehavior(TagKey<Item> tag, IAccessoryItem behavior);
 }

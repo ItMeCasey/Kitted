@@ -1,7 +1,4 @@
 {
-  "size": 2,
-  "icon": "kitted:slot/ring",
-  "priority": 100,
-  "merge_policy": "highest",
-  "max_size": 4
+  "size": 1,
+  "merge_policy": "add"
 }
