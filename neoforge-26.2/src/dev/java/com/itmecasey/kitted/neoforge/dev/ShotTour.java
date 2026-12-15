@@ -70,7 +70,8 @@ final class ShotTour {
             if (mc.gui.overlay() != null || mc.gui.screen() == null || ++ready < 40) return;
             started = true;
             mc.options.pauseOnLostFocus = false;
-            script(mc);
+            if (System.getenv("KITTED_PLAYTEST") != null) PlayScript.script(mc);
+            else script(mc);
         }
         // Toasts and chat cover the screen and would be in the frames.
         mc.gui.toastManager().clear();
@@ -86,7 +87,7 @@ final class ShotTour {
         waiting = step.delay();
     }
 
-    private static void then(int delay, Runnable action) {
+    static void then(int delay, Runnable action) {
         STEPS.add(new Step(delay, action));
     }
 
@@ -189,6 +190,10 @@ final class ShotTour {
         });
     }
 
+    static int failures() {
+        return failures;
+    }
+
     private static final int[] BEFORE = new int[1];
 
     private static boolean scrollable(Minecraft mc) {
@@ -198,7 +203,7 @@ final class ShotTour {
         return moved && popover.scrollRow() == 1;
     }
 
-    private static void create(Minecraft mc) {
+    static void create(Minecraft mc) {
         if (mc.getLevelSource().levelExists(WORLD)) {
             try (var access = mc.getLevelSource().createAccess(WORLD)) {
                 access.deleteLevel();
@@ -252,28 +257,28 @@ final class ShotTour {
         for (int i = 0; i < items.length; i++) player.getInventory().setItem(9 + i, items[i]);
     }
 
-    private interface OnServer {
+    interface OnServer {
         void run(ServerPlayer player);
     }
 
-    private static void server(Minecraft mc, OnServer action) {
+    static void server(Minecraft mc, OnServer action) {
         MinecraftServer server = mc.getSingleplayerServer();
         server.execute(() -> action.run(server.getPlayerList().getPlayer(mc.player.getUUID())));
     }
 
-    private static AbstractContainerScreen<?> screen(Minecraft mc) {
+    static AbstractContainerScreen<?> screen(Minecraft mc) {
         return (AbstractContainerScreen<?>) mc.gui.screen();
     }
 
-    private static Popover popover() {
+    static Popover popover() {
         return Popover.current();
     }
 
-    private static KittedInventory equipped(Minecraft mc) {
+    static KittedInventory equipped(Minecraft mc) {
         return mc.player.getData(KittedAttachments.INVENTORY);
     }
 
-    private static VisualMode mode(Minecraft mc, BodyPart part) {
+    static VisualMode mode(Minecraft mc, BodyPart part) {
         return VisualModeMask.get(equipped(mc).visualModeMask(), part);
     }
 
@@ -281,17 +286,17 @@ final class ShotTour {
         return Identifier.parse(part.clothingSlotId());
     }
 
-    private static int[] vanillaSlot(Minecraft mc, int menuIndex) {
+    static int[] vanillaSlot(Minecraft mc, int menuIndex) {
         var slot = screen(mc).getMenu().slots.get(menuIndex);
         return new int[] {screen(mc).getLeftPos() + slot.x + 8, screen(mc).getTopPos() + slot.y + 8};
     }
 
-    private static void click(Minecraft mc, int[] at) {
+    static void click(Minecraft mc, int[] at) {
         click(mc, at, 0);
     }
 
     /** A left click at a screen point, through the same hooks the mouse handler calls. */
-    private static void click(Minecraft mc, int[] at, int modifiers) {
+    static void click(Minecraft mc, int[] at, int modifiers) {
         var screen = mc.gui.screen();
         MouseButtonEvent event = new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(0, modifiers));
         if (!ClientHooks.onScreenMouseClickedPre(screen, event, false)) {
@@ -304,17 +309,18 @@ final class ShotTour {
         }
     }
 
-    private static void shot(Minecraft mc, String name) {
+    static void shot(Minecraft mc, String name) {
         Screenshot.grab(mc.gameDirectory, "kitted_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1,
-                message -> LOG.info("KITTED-SHOTS saved {}", name));
+                message -> LOG.info("{} saved {}", System.getenv("KITTED_PLAYTEST") != null ? "PLAYTEST" : "KITTED-SHOTS", name));
     }
 
-    private static void check(String name, boolean ok) {
+    static void check(String name, boolean ok) {
+        String tag = System.getenv("KITTED_PLAYTEST") != null ? "PLAYTEST" : "KITTED-SHOTS";
         if (ok) {
-            LOG.info("KITTED-SHOTS PASS {}", name);
+            LOG.info("{} PASS {}", tag, name);
         } else {
             failures++;
-            LOG.error("KITTED-SHOTS FAIL {}", name);
+            LOG.error("{} FAIL {}", tag, name);
         }
     }
 }

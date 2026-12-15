@@ -31,7 +31,8 @@ public final class KittedNeoForge {
         }
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> event.addListener(
                 Identifier.fromNamespaceAndPath(ID, "accessory_slots"), new SlotReloader()));
-        if (Boolean.getBoolean("kitted.selftest") || System.getenv("KITTED_SHOTS") != null) installDevTools();
+        if (Boolean.getBoolean("kitted.selftest") || System.getenv("KITTED_SHOTS") != null
+                || System.getenv("KITTED_PLAYTEST") != null) installDevTools();
     }
 
     private static void installDevTools() {

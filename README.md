@@ -15,6 +15,7 @@ cd neoforge-26.2
 ./gradlew runGameTestServer -PdevTools            # server self test; passes when the log says SELFTEST DONE failures=0
 ./gradlew runGameTestServer -PdevTools -PmodjsJar=<ModJS jar>
 python ../scripts/client_tour.py neoforge-26.2    # client test with screenshots; add --mods jei, rei or bei
+python ../scripts/client_tour.py neoforge-26.2 --playtest   # a scripted play session: dress, die, quit, reopen, reload
 ```
 
 The server test exits with a non-zero code even when it passes; read the log. On the studio PC run Gradle through the

@@ -31,6 +31,7 @@ Spend: none
 - [~] JEI, REI and BEI loaded and tested; the "+" button not pressed (w:3)
 
 ## Release
+- [x] Scripted play session, 33 checks, run by Claude (w:2)
 - [ ] Play test by Casey (w:2)
 - [x] GitHub repository (w:1)
 - [x] CI build workflow, green on GitHub (w:1)
