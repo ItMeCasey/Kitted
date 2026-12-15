@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 /** The layer asks the entity what is in a slot; the visual mode answers instead (armor, clothing or nothing). */
 @Mixin(HumanoidArmorLayer.class)
 abstract class HumanoidArmorLayerMixin {
-    @Redirect(method = "renderArmorPiece", at = @At(value = "INVOKE",
+    // NeoForge overloads the method, so every one of that name is searched.
+    @Redirect(method = "renderArmorPiece*", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;getItemBySlot(Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;"))
     private ItemStack kitted$shown(LivingEntity entity, EquipmentSlot slot) {
         return KittedRenderData.displayed(entity, slot, entity.getItemBySlot(slot));

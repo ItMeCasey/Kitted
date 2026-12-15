@@ -37,10 +37,6 @@ public final class KittedFabricClient implements ClientModInitializer {
                             KittedNet::toServer, KittedNet::toServer),
                     widget -> Screens.getButtons(screen).add((net.minecraft.client.gui.components.AbstractWidget) widget));
             ScreenEvents.remove(screen).register(closing -> Popover.detach(closing));
-            ScreenEvents.beforeRender(screen).register((s, graphics, mouseX, mouseY, delta) -> {
-                Popover popover = Popover.current();
-                if (popover != null) popover.extractBackground(graphics);
-            });
             ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) -> {
                 Popover popover = Popover.current();
                 if (popover != null) popover.extractTooltip(graphics, mouseX, mouseY);

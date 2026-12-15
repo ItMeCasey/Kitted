@@ -8,11 +8,16 @@ public final class KittedConfig {
     }
 
     public static void register() {
-        var builder = BarelyCoreConfigs.builder("kitted", BarelyCoreConfigs.Side.CLIENT, "kitted-client");
+        var builder = BarelyCoreConfigs.builder("kitted", BarelyCoreConfigs.Side.CLIENT, "kitted-client.toml");
         var emptyClothingShowsArmor = builder.translation("kitted.config.empty_clothing_shows_armor")
                 .define("emptyClothingShowsArmor", true);
-        builder.onChange(() -> ClientSettings.emptyClothingShowsArmor = emptyClothingShowsArmor.get());
         builder.register();
-        ClientSettings.emptyClothingShowsArmor = emptyClothingShowsArmor.get();
+        ClientSettings.emptyClothingShowsArmor = () -> {
+            try {
+                return emptyClothingShowsArmor.get();
+            } catch (IllegalStateException notLoadedYet) {
+                return true;
+            }
+        };
     }
 }

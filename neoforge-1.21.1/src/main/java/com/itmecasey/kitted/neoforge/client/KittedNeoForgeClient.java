@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -48,9 +49,9 @@ public final class KittedNeoForgeClient {
                 event::addListener);
     }
 
-    private static void onBackground(ScreenEvent.BackgroundRendered event) {
+    private static void onBackground(ContainerScreenEvent.Render.Background event) {
         Popover popover = Popover.current();
-        if (popover != null && survivalInventory(event)) popover.extractBackground(event.getGuiGraphics());
+        if (popover != null && event.getContainerScreen() instanceof InventoryScreen) popover.extractBackground(event.getGuiGraphics());
     }
 
     private static void onRenderDone(ScreenEvent.Render.Post event) {

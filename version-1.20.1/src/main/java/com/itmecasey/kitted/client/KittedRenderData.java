@@ -40,7 +40,7 @@ public final class KittedRenderData {
         KittedInventory inventory = KittedStore.of(player);
         ItemStack clothing = inventory.get(new ResourceLocation(part.clothingSlotId()), 0);
         Shown shown = Shown.of(VisualModeMask.get(inventory.visualModeMask(), part), !clothing.isEmpty(),
-                ClientSettings.emptyClothingShowsArmor);
+                ClientSettings.emptyClothingShowsArmor.getAsBoolean());
         return switch (shown) {
             case ARMOR -> armor;
             case CLOTHING -> clothing;

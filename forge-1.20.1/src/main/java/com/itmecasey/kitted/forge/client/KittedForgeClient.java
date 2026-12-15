@@ -8,6 +8,7 @@ import com.itmecasey.kitted.saved.ClientEquipment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraftforge.client.event.ContainerScreenEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -27,9 +28,9 @@ public final class KittedForgeClient {
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientEquipment.clear());
         bus.addListener(KittedForgeClient::onInit);
         bus.addListener((ScreenEvent.Closing event) -> Popover.detach(event.getScreen()));
-        bus.addListener((ScreenEvent.BackgroundRendered event) -> {
+        bus.addListener((ContainerScreenEvent.Render.Background event) -> {
             Popover popover = Popover.current();
-            if (popover != null && event.getScreen() instanceof InventoryScreen) popover.extractBackground(event.getGuiGraphics());
+            if (popover != null && event.getContainerScreen() instanceof InventoryScreen) popover.extractBackground(event.getGuiGraphics());
         });
         bus.addListener((ScreenEvent.Render.Post event) -> {
             Popover popover = Popover.current();
