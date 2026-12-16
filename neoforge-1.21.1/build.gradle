@@ -182,3 +182,15 @@ dependencies {
     if (devMods.contains('jei')) localRuntime "mezz.jei:jei-1.21.1-neoforge:19.76.1.484"
 }
 sourceSets.main.java.srcDir '../version-1.21.1/src/emi/java'
+
+// KubeJS in the dev runtime: -PdevMods=kubejs
+repositories {
+    maven { name = 'Latvian'; url = 'https://maven.latvian.dev/releases'; content { includeGroup 'dev.latvian.mods'; includeGroup 'dev.latvian.apps' } }
+    maven { name = 'JitPack'; url = 'https://jitpack.io'; content { includeGroup 'com.github.rtyley' } }
+}
+dependencies {
+    if (devMods.contains('kubejs')) {
+        localRuntime "dev.latvian.mods:kubejs-neoforge:2101.7.2-build.382"
+        localRuntime "dev.latvian.mods:rhino:2101.2.7-build.89"
+    }
+}
