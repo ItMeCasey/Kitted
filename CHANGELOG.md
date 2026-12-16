@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026.12.1 (not released)
+## 2026.12.1
 
 - A popover on the vanilla inventory screen, opened from a glyph on the player view: clothing slots, a button per body part
   for armor, clothing or nothing, and the accessory slots.

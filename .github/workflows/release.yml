@@ -1,0 +1,140 @@
+name: release
+
+# A tag such as v2026.12.1 builds and self-tests the layers whose mod_version is that version, makes a GitHub prerelease and
+# uploads to CurseForge as a beta. A manual run only builds, unless "publish" or "dry_run" is ticked. Modrinth is not part of this.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: CurseForge release type
+        type: choice
+        options: [beta, alpha, release]
+        default: beta
+      publish:
+        description: Upload to CurseForge
+        type: boolean
+        default: false
+      dry_run:
+        description: Check the CurseForge game version ids and print the upload plan, uploading nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: plan
+        run: |
+          python3 - <<'EOF'
+          import json, os, re, sys
+          sys.path.insert(0, ".github/scripts")
+          from plan_matrix import ALL
+          tag = os.environ["GITHUB_REF_NAME"] if os.environ["GITHUB_REF_TYPE"] == "tag" else None
+          picked = []
+          for layer, java in ALL:
+              version = re.search(r"^mod_version=(.+)$", open(f"{layer}/gradle.properties").read(), re.M).group(1).strip()
+              if tag is None or tag == "v" + version:
+                  picked.append({"layer": layer, "java": java})
+          if not picked:
+              sys.exit(f"no layer is at the version of {tag}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps({"include": picked}) + "\n")
+          EOF
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      IMC_MAVEN_USER: ${{ secrets.IMC_MAVEN_USER }}
+      IMC_MAVEN_PASSWORD: ${{ secrets.IMC_MAVEN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+            21
+            ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Gradle settings for CI
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/scripts/mirror.init.gradle ~/.gradle/init.d/
+          echo "org.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64" >> ~/.gradle/gradle.properties
+      - name: Build and unit tests
+        working-directory: ${{ matrix.layer }}
+        run: |
+          chmod +x gradlew
+          for attempt in 1 2 3; do
+            ./gradlew build --no-daemon && break
+            [ "$attempt" = 3 ] && exit 1
+            sleep 60
+          done
+          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+          mkdir -p ../dist
+          loader=$(echo "${{ matrix.layer }}" | cut -d- -f1)
+          mc=$(echo "${{ matrix.layer }}" | cut -d- -f2)
+          cp "build/libs/kitted-$loader-mc$mc-$version.jar" "build/libs/kitted-api-$loader-mc$mc-$version.jar" ../dist/
+          for jar in ../dist/*.jar; do
+            if unzip -l "$jar" | grep -E "/dev/|SelfTest|ShotTour"; then echo "dev files in $jar"; exit 1; fi
+          done
+      - name: Headless self test
+        working-directory: ${{ matrix.layer }}
+        run: |
+          timeout 480 ./gradlew runGameTestServer -PdevTools --no-daemon 2>&1 | tee selftest.log || true
+          grep -q "SELFTEST DONE failures=0" selftest.log
+          ! grep -q "SELFTEST FAIL" selftest.log
+      - uses: actions/upload-artifact@v5
+        with:
+          name: jar-${{ matrix.layer }}
+          path: dist/*.jar
+
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: jar-*
+          path: dist
+          merge-multiple: true
+      - name: Write the release notes
+        run: |
+          previous=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_SHA}^" 2>/dev/null || true)
+          {
+            echo "Clothing and accessory slots for your inventory, and you choose what your character shows. Needs Barely Core."
+            echo
+            echo "Changes:"
+            if [ -n "$previous" ]; then git log --no-merges --pretty='format:- %s' "$previous..${GITHUB_SHA}"; else echo "- First release"; fi
+            echo
+          } > notes.md
+          cat notes.md
+      - name: GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/*.jar --title "Kitted ${GITHUB_REF_NAME#v}" --notes-file notes.md --prerelease
+      - name: Upload to CurseForge
+        if: github.ref_type == 'tag' || inputs.publish || inputs.dry_run
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          version=$(ls dist/kitted-api-*.jar | head -1 | sed -E 's/.*-([0-9.]+)\.jar/\1/')
+          python3 .github/scripts/publish_curseforge.py --jar dist/*.jar --version "$version" \
+            --changelog-file notes.md --release-type "${{ inputs.release_type || 'beta' }}" ${{ inputs.dry_run && '--dry-run' || '' }}
