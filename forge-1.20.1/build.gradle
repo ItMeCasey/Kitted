@@ -169,3 +169,17 @@ dependencies {
 }
 sourceSets.main.java.srcDir '../version-1.20.1/src/rei/java'
 sourceSets.main.java.srcDir '../version-1.20.1/src/emi/java'
+
+// ModJS in the dev runtime: -PmodjsJar=<path to its Forge 1.20.1 jar>. ForgeGradle only remaps modules, so it goes through a flat folder.
+if (project.hasProperty('modjsJar')) {
+    def dir = layout.buildDirectory.dir('modjs').get().asFile
+    dir.mkdirs()
+    new File(dir, 'modjs-1.jar').bytes = file(project.property('modjsJar')).bytes
+    repositories {
+        exclusiveContent {
+            forRepository { flatDir { dirs dir } }
+            filter { includeVersion 'local', 'modjs', '1' }
+        }
+    }
+    dependencies { runtimeOnly fg.deobf('local:modjs:1') }
+}
