@@ -1,6 +1,17 @@
 # Testing
 
-State on 2026-12-15, NeoForge 26.2.0.93 and Forge 26.2 (65.1.6), Barely Core 2026.12.4. Every row below was run on both loaders unless it names a viewer or ModJS; JEI, REI and BEI client runs are NeoForge only.
+State on 2026-12-16, Barely Core 2026.12.6. The server self test (53 checks), the client test and the play session pass on all
+14 builds: NeoForge 1.21.1, 26.1.2, 26.2, 26.3; Forge and Fabric 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3.
+
+Run with other mods:
+
+| Mod | Builds it was run on |
+|---|---|
+| ModJS 2026.12.12 (server self test, 56 checks) | all Forge and NeoForge builds |
+| KubeJS 2101.7.2 (a server script adding a slot) | NeoForge 1.21.1 |
+| JEI (client test) | Fabric 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3; Forge 1.20.1 |
+| EMI (client test) | Fabric 1.20.1, 1.21.1; Forge 1.20.1; NeoForge 1.21.1 |
+| REI (client test) | NeoForge 26.2 |
 
 ## Automated
 
@@ -15,12 +26,12 @@ State on 2026-12-15, NeoForge 26.2.0.93 and Forge 26.2 (65.1.6), Barely Core 202
 
 ## Not checked
 
-- Forge with JEI, REI or BEI loaded; Forge has no configuration screen.
+- Viewer and KubeJS combinations not in the table above (they compile), and BEI on these builds.
+- NeoForge 1.20.1 with the Forge 1.20.1 jar.
 - Two players: what one player sees of another's clothing and accessories.
 - A dedicated server with a client joining it (the client test uses the integrated server).
 - Dragging items by mouse between the vanilla slots and the popover (shift click and plain clicks are covered).
 - The popover on very small windows, where it falls back to sitting under or above the panel, on the right, or over the edge of the panel. On the right an item list mod can cover it.
-- KubeJS: no 26.2 build was found.
 - Gravestone mods, and other mods that change the inventory screen.
 - The play session is one player in a world it created; it has not been played by a person.
 - After a death, the dead player's surroundings do not answer entity queries for a moment (seen as a vanishing of the dropped items from a level-wide query one to two seconds later; they are still picked up afterwards). The cause is not established, and the session checks the drops at the instant of death.

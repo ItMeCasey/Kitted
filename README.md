@@ -4,13 +4,13 @@ A Minecraft mod that adds clothing and accessory slots to the player inventory, 
 armor, clothing or nothing. The vanilla inventory screen stays as it is; a small glyph on the player view opens a popover
 beside it.
 
-NeoForge and Forge for Minecraft 26.2, Java 25. Requires Barely Core 2026.12.6 (from the private Maven: set `IMC_MAVEN_USER` and
+NeoForge 1.21.1 to 26.3, Forge and Fabric 1.20.1 to 26.3 ([list](docs/compatibility.md)). Requires Barely Core 2026.12.6 (from the private Maven: set `IMC_MAVEN_USER` and
 `IMC_MAVEN_PASSWORD` to build). Not released yet.
 
 ## Build and test
 
 ```
-cd neoforge-26.2                                  # or forge-26.2; the commands are the same
+cd neoforge-26.2                                  # or any other <loader>-<version> folder; the commands are the same
 ./gradlew build                                   # unit tests; the jar and kitted-api land in build/libs
 ./gradlew runGameTestServer -PdevTools            # server self test; passes when the log says SELFTEST DONE failures=0
 ./gradlew runGameTestServer -PdevTools -PmodjsJar=<ModJS jar>

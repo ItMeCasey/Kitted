@@ -4,7 +4,7 @@ With [ModJS](https://github.com/ItMeCasey/ModJS) installed, server and startup s
 Types for editors are in [kitted.d.ts](kitted.d.ts). Without ModJS the mod works the same.
 
 Slot ids are strings such as `'kitted:ring'`. Which items fit a slot is decided by item tags, so use a datapack (or your
-script mod's tag events) for that: `data/<namespace>/tags/item/slots/<name>.json`.
+script mod's tag events) for that: `data/<namespace>/tags/item/slots/<name>.json` (`tags/items/` on 1.20.1).
 
 ## Events
 
@@ -43,6 +43,8 @@ Kitted.addSlot('mypack:trinket', 1, 50)         // with a priority, which orders
 Kitted.addModifier('minecraft:blaze_rod', 'minecraft:max_health', 'blaze', 4, 'add_value')
 ```
 
+On 1.20.1 and 1.21.1 vanilla attribute ids have a prefix: `minecraft:generic.max_health`.
+
 Operations: `add_value`, `add_multiplied_base`, `add_multiplied_total`. Everything a script registered is dropped and
 registered again when its scripts reload (`/modjs reload`). Players see new slots after they reopen the inventory.
 
@@ -50,4 +52,4 @@ registered again when its scripts reload (`/modjs reload`). Players see new slot
 
 When KubeJS is installed, Kitted writes `kubejs/startup_scripts/kitted.js` once, which puts the same object in
 `global.Kitted`. KubeJS does not tell Kitted when it reloads: call `global.Kitted.clear()` before registering again.
-No KubeJS build for Minecraft 26.2 was found, so this has not been run against KubeJS.
+This has been run against KubeJS 2101.7.2 on NeoForge 1.21.1.

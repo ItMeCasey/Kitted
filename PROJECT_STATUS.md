@@ -1,11 +1,11 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-15
-Summary: Code is finished on NeoForge 26.2 and Forge 26.2 as a popover on the vanilla inventory and passes server, client and play-session tests on both; it has not been played or released.
+Updated: 2026-12-16
+Summary: Code is finished on all 14 loader and version builds and passes server, client and play-session tests on each; it has not been played by Casey or released.
 Spend: none
 
 ## Foundation
-- [x] Project layout with NeoForge 26.2 and Forge 26.2 modules and kitted-api artifact (w:2)
+- [x] Project layout with 14 loader and version modules and kitted-api artifacts (w:2)
 - [x] Public API (w:3)
 - [x] Visual-mode mask with unit tests (w:1)
 - [x] Accessory slot JSON schema and sample datapack (w:1)
@@ -27,11 +27,11 @@ Spend: none
 
 ## Compatibility and scripting
 - [x] ModJS global, events, types and docs (w:3)
-- [~] KubeJS bridge, no 26.2 KubeJS to test against (w:2)
-- [~] JEI, REI and BEI loaded and tested; the "+" button not pressed (w:3)
+- [x] KubeJS bridge, run on NeoForge 1.21.1 (w:2)
+- [x] JEI, REI and EMI plugins, each run with the client test where listed in docs/testing.md (w:3)
 
 ## Release
-- [x] Scripted play session, 33 checks, run by Claude on NeoForge and Forge (w:2)
+- [x] Scripted play session, passing on all 14 builds (w:2)
 - [ ] Play test by Casey (w:2)
 - [x] GitHub repository (w:1)
 - [x] CI build workflow, green on GitHub (w:1)
@@ -40,4 +40,4 @@ Spend: none
 - [ ] Wiki with Compatibility and Scripting pages (w:3)
 - [x] Command Center entry (w:1)
 - [x] Forge 26.2 build: storage in saved data, channel, mixins, tests (w:4)
-- [ ] Other Minecraft versions: NeoForge and Forge 26.3, 26.1.2, 1.21.1, 1.20.1 (w:5)
+- [x] All other loader and version builds, including Fabric (w:5)

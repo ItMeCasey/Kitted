@@ -1,0 +1,9 @@
+version-26/src/main/java/com/itmecasey/kitted/net/*.java network Barely Core's payload API takes vanilla CustomPacketPayload types on this version
+version-26/src/main/java/com/itmecasey/kitted/saved/EquipmentPayload.java network Barely Core's payload API takes vanilla CustomPacketPayload types on this version
+version-1.21.1/src/main/java/com/itmecasey/kitted/net/*.java network Barely Core's payload API takes vanilla CustomPacketPayload types on this version
+version-1.21.1/src/main/java/com/itmecasey/kitted/saved/EquipmentPayload.java network Barely Core's payload API takes vanilla CustomPacketPayload types on this version
+neoforge-26/src/main/java/com/itmecasey/kitted/neoforge/KittedAttachments.java registry NeoForge data attachment type; Barely Core has no attachment API
+neoforge-1.21.1/src/main/java/com/itmecasey/kitted/neoforge/KittedAttachments.java registry NeoForge data attachment type; Barely Core has no attachment API
+fabric-26/src/main/java/com/itmecasey/kitted/fabric/FabricEvents.java network Fabric keeps its join, disconnect and entity tracking events in its networking package; no packets here, and Barely Core has no tracking event
+fabric-1.21.1/src/main/java/com/itmecasey/kitted/fabric/FabricEvents.java network Fabric keeps its join, disconnect and entity tracking events in its networking package; no packets here, and Barely Core has no tracking event
+fabric-1.20.1/src/main/java/com/itmecasey/kitted/fabric/FabricEvents.java network Fabric keeps its join, disconnect and entity tracking events in its networking package; no packets here, and Barely Core has no tracking event

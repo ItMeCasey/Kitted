@@ -2,13 +2,13 @@
 
 Mod id `kitted`, public API `kitted-api`, MIT. No blocks or entities, so no SMWTI or Jade integration.
 
-## Targets (Casey, 2026-12-15)
+## Targets (Casey, 2026-12-15), all built
 
-| Loader | Minecraft versions | Done |
-|---|---|---|
-| NeoForge | 1.21.1, 26.1.2, 26.2, 26.3 | 26.1.2, 26.2, 26.3 |
-| Forge | 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3 | 26.1.2, 26.2, 26.3 |
-| Fabric | 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3 | 26.2 |
+| Loader | Minecraft versions |
+|---|---|
+| NeoForge | 1.21.1, 26.1.2, 26.2, 26.3 |
+| Forge | 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3 |
+| Fabric | 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3 |
 
 - 26.4 is skipped for now. NeoForge 1.20.1 is the same jar as Forge 1.20.1: there is no NeoForge 1.20.1 module, and the CurseForge
   upload of the Forge 1.20.1 file is tagged for both loaders.
@@ -34,12 +34,8 @@ The API is its own Gradle source set, so it cannot see the mod's classes; `check
 
 ## Order of work
 
-1. Done on NeoForge 26.2: API, slots, plugins, storage, sync, popover, rendering, scripting, recipe viewers, tests.
-2. Done: Forge 26.2, then 26.3 and 26.1.2 on both loaders (server test; client test and play session still to run on 26.3
-   and 26.1.2), networking and config moved onto Barely Core, Fabric 26.2 (server, client and play session pass).
-3. Next: Fabric 26.1.2 and 26.3, then 1.21.1 (NeoForge, Forge, Fabric), then 1.20.1 (Forge, Fabric).
-4. Then the viewer and scripting work per build, API docs per version, CI for every build, release setup. Nothing is released
-   until Casey says so.
+All builds, their tests, viewer and scripting support and the per-version API docs are done. Left: release setup. Nothing is
+released until Casey says so.
 
 ## Screen
 

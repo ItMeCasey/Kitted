@@ -57,14 +57,23 @@ final class StorageSelfTest {
                 && player.getInventory().countItem(Items.GOLD_NUGGET) == 1 && player.getInventory().countItem(Items.DIRT) == 1);
         check("fitting stacks stay", inventory.get(RING, 1).is(Items.GOLD_NUGGET) && inventory.get(HAT, 0).is(Items.LEATHER_HELMET));
 
-        ServerPlayer crowded = player("crowded");
+        // The drop is caught as it is made: a query of the world misses it when the chunk's entities are still loading.
+        List<ItemEntity> dropped = new ArrayList<>();
+        ServerPlayer crowded = new ServerPlayer(server, server.overworld(),
+                new GameProfile(UUID.nameUUIDFromBytes("crowded".getBytes()), "crowded")) {
+            @Override
+            public ItemEntity drop(ItemStack stack, boolean around, boolean traceItem) {
+                ItemEntity entity = super.drop(stack, around, traceItem);
+                if (entity != null) dropped.add(entity);
+                return entity;
+            }
+        };
+        crowded.moveTo(0.5, 64, 0.5, 0.0F, 0.0F);
         crowded.getAbilities().instabuild = true;
         for (int i = 0; i < 36; i++) crowded.getInventory().setItem(i, new ItemStack(Items.STONE));
         KittedStore.of(crowded).set(CAPE, 0, new ItemStack(Items.DIRT));
         StorageLogic.reclaim(crowded);
-        check("a creative player with no room gets the stack dropped, not deleted", server.overworld()
-                .getEntitiesOfClass(ItemEntity.class, crowded.getBoundingBox().inflate(8))
-                .stream().anyMatch(item -> item.getItem().is(Items.DIRT)));
+        check("a creative player with no room gets the stack dropped, not deleted", dropped.stream().anyMatch(item -> item.getItem().is(Items.DIRT)));
 
         keepInventory(true);
         check("keepInventory drops nothing", die(player).isEmpty() && inventory.get(RING, 1).is(Items.GOLD_NUGGET));
