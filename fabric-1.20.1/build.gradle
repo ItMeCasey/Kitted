@@ -169,7 +169,7 @@ dependencies {
     modCompileOnly("curse.maven:emi-580555:8081374") { transitive = false }
     def viewer = project.findProperty('devMods')
     if (viewer == 'emi') modLocalRuntime("curse.maven:emi-580555:8081374") { transitive = false }
-    if (viewer == 'jei') modLocalRuntime("mezz.jei:jei-1.20.1-fabric:15.75.0.244") { transitive = false }
+    if (viewer == 'jei') modLocalRuntime("mezz.jei:jei-1.20.1-fabric:15.20.0.106") { transitive = false }
 }
 sourceSets.main.java.srcDir '../version-1.20.1/src/rei-fabric/java'
 sourceSets.main.java.srcDir '../version-1.20.1/src/emi/java'
