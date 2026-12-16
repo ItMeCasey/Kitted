@@ -1,0 +1,21 @@
+{
+  "id": "kitted",
+  "name": "Kitted",
+  "curseforge": {
+    "project_id": 1878932,
+    "requires": [
+      "barely-core"
+    ],
+    "requires_by_loader": {
+      "fabric": [
+        "fabric-api"
+      ]
+    }
+  },
+  "selftest": {
+    "task": "runGameTestServer",
+    "args": [
+      "-PdevTools"
+    ]
+  }
+}

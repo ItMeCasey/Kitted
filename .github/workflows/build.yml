@@ -1,103 +1,11 @@
 name: build
-
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
-
 jobs:
-  plan:
-    # Picks the layers whose code changed in this push or pull request. Docs, status, wiki, branding, scripts and
-    # workflow-only changes pick none. A manual run builds everything.
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-      any: ${{ steps.plan.outputs.any }}
-      count: ${{ steps.plan.outputs.count }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - name: Barely Core usage check
-        run: python3 scripts/check_core_usage.py
-      - name: Planner tests
-        run: python3 -m unittest discover -s .github/scripts
-      - id: plan
-        env:
-          EVENT: ${{ github.event_name }}
-          PUSH_BEFORE: ${{ github.event.before }}
-          PUSH_SHA: ${{ github.sha }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [ "$EVENT" = "workflow_dispatch" ]; then
-            python3 .github/scripts/plan_matrix.py build --all
-          elif [ "$EVENT" = "pull_request" ]; then
-            python3 .github/scripts/plan_matrix.py build --merge-base --before "$PR_BASE" --sha "$PR_HEAD"
-          else
-            python3 .github/scripts/plan_matrix.py build --before "$PUSH_BEFORE" --sha "$PUSH_SHA"
-          fi
-
-  build:
-    # Build, run the unit tests, and run the headless self test (a real server) for each layer the plan picked.
-    needs: plan
-    if: needs.plan.outputs.any == 'true'
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
-    runs-on: ubuntu-latest
-    env:
-      # Barely Core comes from the private Maven. Pull requests from forks get no secrets and cannot build.
-      IMC_MAVEN_USER: ${{ secrets.IMC_MAVEN_USER }}
-      IMC_MAVEN_PASSWORD: ${{ secrets.IMC_MAVEN_PASSWORD }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          # Java 8 is for Forge's server launcher; the last version listed runs Gradle.
-          java-version: |
-            8
-            17
-            21
-            ${{ matrix.java }}
-      # Keeps downloaded plugins and libraries between runs; only runs on main save them.
-      - uses: gradle/actions/setup-gradle@v5
-      - name: Gradle settings for CI
-        run: |
-          mkdir -p ~/.gradle/init.d
-          cp .github/scripts/mirror.init.gradle ~/.gradle/init.d/
-          echo "org.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64" >> ~/.gradle/gradle.properties
-      - run: chmod +x ${{ matrix.layer }}/gradlew
-      # The modding Mavens now and then fail to answer GitHub's runners, so a failed build is tried again.
-      - name: Build and unit tests
-        working-directory: ${{ matrix.layer }}
-        run: |
-          for attempt in 1 2 3; do
-            ./gradlew build --no-daemon && break
-            [ "$attempt" = 3 ] && exit 1
-            sleep 60
-          done
-      - name: The release jars hold no development tools
-        run: |
-          for jar in ${{ matrix.layer }}/build/libs/*.jar; do
-            if unzip -l "$jar" | grep -E "/dev/|SelfTest|ShotTour"; then echo "dev files in $jar"; exit 1; fi
-          done
-      - uses: actions/upload-artifact@v5
-        with:
-          name: ${{ matrix.layer }}
-          path: |
-            ${{ matrix.layer }}/build/libs/*.jar
-            !${{ matrix.layer }}/build/libs/*-sources.jar
-            !${{ matrix.layer }}/build/libs/*-dev.jar
-      - name: Headless self test (game test server, no EULA needed)
-        # After the upload: -PdevTools rebuilds the jar with the dev tools in it. ModJS is not loaded here.
-        working-directory: ${{ matrix.layer }}
-        run: |
-          # The game test server can keep the process alive after the checks finish; stop it after 8 minutes.
-          # Pass or fail is decided by the grep checks below, not by the exit code.
-          timeout 480 ./gradlew runGameTestServer -PdevTools --no-daemon 2>&1 | tee selftest.log || true
-          grep -q "SELFTEST DONE failures=0" selftest.log
-          ! grep -q "SELFTEST FAIL" selftest.log
-          test "$(grep -c "SELFTEST PASS" selftest.log)" -ge 45
+  ci:
+    uses: ItMeCasey/mod-ci/.github/workflows/build.yml@v2026.12.6
+    with:
+      ci_ref: v2026.12.6
+    secrets: inherit
