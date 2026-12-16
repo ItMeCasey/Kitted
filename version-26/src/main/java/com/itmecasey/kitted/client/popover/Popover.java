@@ -40,14 +40,14 @@ import net.minecraft.world.inventory.Slot;
  * vanilla's own; this only adds widgets to it and moves our slots, which are already in its menu.
  */
 public final class Popover {
-    public static final int WIDTH = 132;
+    /** The width without the accessory grid's columns. */
+    private static final int BASE_WIDTH = 60;
     public static final int HEIGHT = 104;
     private static final int GAP = 3;
     private static final int GRID_X = 44;
-    private static final int COLUMNS = 4;
+    private static final int MAX_COLUMNS = 4;
     private static final int ROWS = 4;
     private static final int ROW = 18;
-    private static final int SCROLL_X = 118;
     private static final int TOP = 8;
 
     /** What the popover needs from the loader. */
@@ -67,6 +67,15 @@ public final class Popover {
     private boolean open;
     private int left;
     private int top;
+    private int columns = MAX_COLUMNS;
+
+    private int width() {
+        return BASE_WIDTH + columns * 18;
+    }
+
+    private int scrollX() {
+        return GRID_X + columns * 18 + 2;
+    }
 
     private Popover(AbstractContainerScreen<?> screen, Link link, Popover before) {
         this.screen = screen;
@@ -83,7 +92,7 @@ public final class Popover {
                     () -> link.toggle().accept(new VisualTogglePayload(part.ordinal())));
             eyes.add(eye);
         }
-        global = new TextButton(0, 0, WIDTH - 12, Component.empty(),
+        global = new TextButton(0, 0, width() - 12, Component.empty(),
                 () -> link.toggle().accept(new VisualTogglePayload(VisualTogglePayload.GLOBAL)));
         KittedSlots.client = this::shows;
     }
@@ -129,13 +138,16 @@ public final class Popover {
         int panelLeft = screen.leftPos;
         int panelRight = panelLeft + screen.imageWidth;
         boolean bookOpen = panelLeft != (screen.width - screen.imageWidth) / 2;
-        boolean leftFree = !bookOpen && panelLeft >= WIDTH + GAP;
-        boolean rightFree = panelRight + GAP + WIDTH <= screen.width;
+        // On the left whenever it fits there, with fewer grid columns in a narrow window.
+        int room = (panelLeft - 2 * GAP - BASE_WIDTH) / 18;
+        boolean leftFree = !bookOpen && room >= 1;
+        columns = leftFree ? Math.min(MAX_COLUMNS, room) : MAX_COLUMNS;
+        boolean rightFree = panelRight + GAP + width() <= screen.width;
         int panelTop = screen.topPos;
         int panelBottom = panelTop + screen.imageHeight;
         top = panelTop;
         if (leftFree) {
-            left = panelLeft - GAP - WIDTH;
+            left = panelLeft - GAP - width();
         } else if (panelBottom + GAP + HEIGHT <= screen.height) {
             // The left is taken (recipe book, potion effects, a small window): under the panel, before the right, which
             // is where item list mods put their panel.
@@ -148,9 +160,9 @@ public final class Popover {
             left = panelRight + GAP;
         } else {
             // No room anywhere: beside the panel on the roomier side, over its edge.
-            left = panelLeft > screen.width - panelRight ? panelLeft - GAP - WIDTH : panelRight + GAP;
+            left = panelLeft > screen.width - panelRight ? panelLeft - GAP - width() : panelRight + GAP;
         }
-        left = Math.max(0, Math.min(left, screen.width - WIDTH));
+        left = Math.max(0, Math.min(left, screen.width - width()));
     }
 
     private void layoutSlots() {
@@ -164,8 +176,8 @@ public final class Popover {
                 y = TOP + ordinal * 18;
             } else {
                 int place = ordinal - KittedSlots.CLOTHING;
-                x = GRID_X + 1 + place % COLUMNS * 18;
-                y = TOP + (place / COLUMNS - scrollRow()) * ROW;
+                x = GRID_X + 1 + place % columns * 18;
+                y = TOP + (place / columns - scrollRow()) * ROW;
             }
             slot.x = left + x - screen.leftPos;
             slot.y = top + y - screen.topPos;
@@ -178,7 +190,7 @@ public final class Popover {
         if (ordinal < KittedSlots.CLOTHING) return true;
         int place = ordinal - KittedSlots.CLOTHING;
         if (place >= accessoryPlaces()) return false;
-        int row = place / COLUMNS - scrollRow();
+        int row = place / columns - scrollRow();
         return row >= 0 && row < ROWS;
     }
 
@@ -187,13 +199,13 @@ public final class Popover {
     }
 
     private int rows() {
-        return (accessoryPlaces() + COLUMNS - 1) / COLUMNS;
+        return (accessoryPlaces() + columns - 1) / columns;
     }
 
     /** Rectangles the popover covers, for recipe viewers to keep clear. */
     public static List<ScreenRectangle> extraAreas() {
         if (current == null || !current.open) return List.of();
-        return List.of(new ScreenRectangle(current.left, current.top, WIDTH, HEIGHT));
+        return List.of(new ScreenRectangle(current.left, current.top, current.width(), HEIGHT));
     }
 
     // ---- drawing ----
@@ -216,13 +228,14 @@ public final class Popover {
             eye.setTooltip(Tooltip.create(tip.get(0)));
         }
         global.setPosition(left + 6, top + HEIGHT - 18);
+        global.setWidth(width() - 12);
         global.setMessage(Component.translatable("kitted.visual",
                 modeName(VisualModeMask.global(link.equipment().get().visualModeMask()))));
-        scrollBar.setPosition(left + SCROLL_X, top + TOP);
+        scrollBar.setPosition(left + scrollX(), top + TOP);
         layoutSlots();
 
         Canvas canvas = Canvas.of(graphics);
-        Panels.panel(canvas, left, top, WIDTH, HEIGHT);
+        Panels.panel(canvas, left, top, width(), HEIGHT);
         for (Slot slot : screen.getMenu().slots) {
             if (!(slot instanceof EquipmentSlotView view) || !slot.isActive()) continue;
             int x = screen.leftPos + slot.x;
@@ -239,7 +252,26 @@ public final class Popover {
         if (sprite != null && minecraft.getResourceManager()
                 .getResource(sprite.withPath(path -> "textures/gui/sprites/" + path + ".png")).isPresent()) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16);
+            return;
         }
+        int color = canvas.color(Theme.Color.TEXT) & 0x00FFFFFF | 0x60000000;
+        canvas.glyphIn(glyphFor(view), x, y, 16, 16, color);
+    }
+
+    /** The faded glyph that says what an empty place is for. A slot Kitted does not know gets the gem. */
+    private static Glyph glyphFor(EquipmentSlotView view) {
+        if (view.place() == null) return Glyph.named("accessory");
+        String path = view.place().slotId().getPath();
+        return Glyph.named(switch (path) {
+            case "clothing_head" -> "helmet";
+            case "clothing_chest" -> "shirt";
+            case "clothing_legs" -> "leggings";
+            case "clothing_feet" -> "boots";
+            case "neck" -> "necklace";
+            case "back" -> "backpack";
+            case "wrist" -> "bracelet";
+            default -> Glyph.ATLAS.contains(path) ? path : "accessory";
+        });
     }
 
     /** After the screen: the name of an empty place under the mouse. */
@@ -252,7 +284,7 @@ public final class Popover {
     // ---- input ----
 
     private boolean over(double x, double y) {
-        return open && x >= left && x < left + WIDTH && y >= top && y < top + HEIGHT;
+        return open && x >= left && x < left + width() && y >= top && y < top + HEIGHT;
     }
 
     /** True if a click on the popover's own background must not reach the screen, which would drop the held item. */
@@ -280,7 +312,7 @@ public final class Popover {
 
     /** The mouse wheel over the accessory grid. */
     public boolean wheel(double x, double y, double amount) {
-        if (!open || scroller.overflow() == 0 || x < left + GRID_X - 2 || x >= left + SCROLL_X + 4 || y < top + TOP - 2
+        if (!open || scroller.overflow() == 0 || x < left + GRID_X - 2 || x >= left + scrollX() + 4 || y < top + TOP - 2
                 || y >= top + TOP + ROWS * ROW + 2) return false;
         scroller.wheel(amount);
         return true;

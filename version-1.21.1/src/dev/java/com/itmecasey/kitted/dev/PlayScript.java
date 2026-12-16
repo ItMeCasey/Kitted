@@ -166,7 +166,10 @@ final class PlayScript {
         // Save, quit to the title and come back.
         then(5, () -> server(mc, player -> player.setHealth(player.getMaxHealth())));
         then(40, () -> check("full health with the bonus before quitting", mc.player.getHealth() == 24));
-        then(5, () -> mc.disconnect(new TitleScreen(), false));
+        then(5, () -> {
+            mc.level.disconnect();
+            mc.disconnect(new TitleScreen(), false);
+        });
         then(200, () -> mc.createWorldOpenFlows().openWorld(WORLD, () -> { }));
         then(300, () -> {
             check("the world opens again", mc.player != null && com.itmecasey.kitted.compat.ClientCompat.screen(mc) == null);

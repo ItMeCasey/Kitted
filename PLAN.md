@@ -12,7 +12,7 @@ Mod id `kitted`, public API `kitted-api`, MIT. No blocks or entities, so no SMWT
 
 - 26.4 is skipped for now. NeoForge 1.20.1 is the same jar as Forge 1.20.1: there is no NeoForge 1.20.1 module, and the CurseForge
   upload of the Forge 1.20.1 file is tagged for both loaders.
-- Every build requires the newest Barely Core (2026.12.4 now) and uses its API for packets, config, widgets and glyphs.
+- Every build requires the newest Barely Core (2026.12.6 now) and uses its API for packets, config, widgets and glyphs.
 - Every build carries `kitted-api` so other mods can add slots, and the same ModJS, KubeJS and recipe viewer support where that
   version and loader has them.
 

@@ -4,7 +4,7 @@ A Minecraft mod that adds clothing and accessory slots to the player inventory, 
 armor, clothing or nothing. The vanilla inventory screen stays as it is; a small glyph on the player view opens a popover
 beside it.
 
-NeoForge and Forge for Minecraft 26.2, Java 25. Requires Barely Core 2026.12.4 (from the private Maven: set `IMC_MAVEN_USER` and
+NeoForge and Forge for Minecraft 26.2, Java 25. Requires Barely Core 2026.12.6 (from the private Maven: set `IMC_MAVEN_USER` and
 `IMC_MAVEN_PASSWORD` to build). Not released yet.
 
 ## Build and test

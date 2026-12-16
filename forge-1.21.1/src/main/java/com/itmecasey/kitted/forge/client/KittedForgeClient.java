@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
-import net.minecraftforge.client.event.ContainerScreenEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -29,10 +28,7 @@ public final class KittedForgeClient {
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientEquipment.clear());
         bus.addListener(KittedForgeClient::onInit);
         bus.addListener((ScreenEvent.Closing event) -> Popover.detach(event.getScreen()));
-        bus.addListener((ContainerScreenEvent.Render.Background event) -> {
-            Popover popover = Popover.current();
-            if (popover != null && event.getContainerScreen() instanceof InventoryScreen) popover.extractBackground(event.getGuiGraphics());
-        });
+        // The panel is drawn by a mixin: Forge 52's background event fires after the buttons, which it would cover.
         bus.addListener((ScreenEvent.Render.Post event) -> {
             Popover popover = Popover.current();
             if (popover != null && event.getScreen() instanceof InventoryScreen) {

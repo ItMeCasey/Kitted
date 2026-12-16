@@ -8,7 +8,8 @@
   ],
   "client": [
     "HumanoidArmorLayerMixin",
-    "CustomHeadLayerMixin"
+    "CustomHeadLayerMixin",
+    "RecipeBookScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
