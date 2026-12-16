@@ -7,7 +7,7 @@
 | Class / category | Mods; Armor, Tools, and Weapons; also Cosmetic, Utility & QoL, API and Library |
 | License | MIT |
 | Environment | Client and Server (needed on both) |
-| Project id | not created yet |
+| Project id | 1878932 |
 | Logo | `branding/icon/icon_512.png` |
 | Summary (max 250) | Clothing and accessory slots for your inventory. Show armor, clothing or nothing on each body part, and let mods and datapacks add rings, necklaces, backpacks and more. |
 | Description | `curseforge/DESCRIPTION.md` (Markdown) |
