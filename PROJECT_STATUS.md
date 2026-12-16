@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-16
-Summary: Code is finished on all 14 loader and version builds and passes server, client and play-session tests on each; it has not been played by Casey or released.
+Summary: Code is finished on all 14 loader and version builds and passes server, client and play-session tests on each; 2026.12.1 is released as a beta and waits for CurseForge approval.
 Spend: none
 
 ## Foundation
@@ -38,7 +38,8 @@ Spend: none
 - [x] Issue templates (w:1)
 - [x] Branding, CurseForge description and project 1878932 with links, gallery, dependency and donation (w:3)
 - [x] Wiki with Compatibility and Scripting pages, live (w:3)
-- [ ] Release workflow and first release (w:3)
+- [x] Release workflow and first release, 2026.12.1 beta on GitHub and CurseForge (w:3)
+- [ ] CurseForge moderator approval (w:1)
 - [x] Command Center entry (w:1)
 - [x] Forge 26.2 build: storage in saved data, channel, mixins, tests (w:4)
 - [x] All other loader and version builds, including Fabric (w:5)
