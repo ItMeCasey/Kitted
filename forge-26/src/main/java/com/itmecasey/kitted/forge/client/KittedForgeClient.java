@@ -1,6 +1,6 @@
 package com.itmecasey.kitted.forge.client;
 
-import com.itmecasey.kitted.client.ClientSettings;
+import com.itmecasey.kitted.client.KittedConfig;
 import com.itmecasey.kitted.client.KittedLayer;
 import com.itmecasey.kitted.client.KittedRenderData;
 import com.itmecasey.kitted.client.popover.Popover;
@@ -15,31 +15,16 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 /** Client wiring: the popover on the vanilla inventory screen, the setting and the rendering. */
 public final class KittedForgeClient {
-    private static final ForgeConfigSpec.BooleanValue EMPTY_CLOTHING_SHOWS_ARMOR;
-    private static final ForgeConfigSpec CONFIG;
-
-    static {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
-        EMPTY_CLOTHING_SHOWS_ARMOR = builder.translation("kitted.config.empty_clothing_shows_armor")
-                .define("emptyClothingShowsArmor", true);
-        CONFIG = builder.build();
-    }
-
     private KittedForgeClient() {
     }
 
     public static void install(FMLJavaModLoadingContext context) {
         var bus = context.getModBusGroup();
-        context.registerConfig(ModConfig.Type.CLIENT, CONFIG);
-        ModConfigEvent.Loading.getBus(bus).addListener((ModConfigEvent.Loading event) -> readConfig(event.getConfig()));
-        ModConfigEvent.Reloading.getBus(bus).addListener((ModConfigEvent.Reloading event) -> readConfig(event.getConfig()));
+        KittedConfig.register();
         EntityRenderersEvent.AddLayers.BUS.addListener(KittedForgeClient::addLayers);
 
         // The mixin gives the render state a place for what Kitted adds.
@@ -83,10 +68,6 @@ public final class KittedForgeClient {
             return popover != null && event.getScreen() instanceof InventoryScreen
                     && popover.wheel(event.getMouseX(), event.getMouseY(), event.getDeltaY());
         });
-    }
-
-    private static void readConfig(ModConfig config) {
-        if (config.getSpec() == CONFIG) ClientSettings.emptyClothingShowsArmor = EMPTY_CLOTHING_SHOWS_ARMOR.get();
     }
 
     private static void onInit(ScreenEvent.Init.Post event) {

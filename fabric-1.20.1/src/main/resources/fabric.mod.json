@@ -10,6 +10,9 @@
   "entrypoints": {
     "main": ["com.itmecasey.kitted.fabric.KittedFabric"],
     "client": ["com.itmecasey.kitted.fabric.client.KittedFabricClient"],
+    "jei_mod_plugin": ["com.itmecasey.kitted.compat.jei.KittedJeiPlugin"],
+    "rei_client": ["com.itmecasey.kitted.compat.rei.KittedReiPlugin"],
+    "emi": ["com.itmecasey.kitted.compat.emi.KittedEmiPlugin"],
     "fabric-gametest": ["com.itmecasey.kitted.fabric.dev.PlaceholderTest"]
   },
   "mixins": ["kitted.mixins.json"],

@@ -1,6 +1,6 @@
 package com.itmecasey.kitted.neoforge.client;
 
-import com.itmecasey.kitted.client.ClientSettings;
+import com.itmecasey.kitted.client.KittedConfig;
 import com.itmecasey.kitted.client.KittedLayer;
 import com.itmecasey.kitted.client.KittedRenderData;
 import com.itmecasey.kitted.client.popover.Popover;
@@ -17,29 +17,14 @@ import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Client wiring: the popover on the vanilla inventory screen, the setting and the rendering. */
 public final class KittedNeoForgeClient {
-    private static final ModConfigSpec.BooleanValue EMPTY_CLOTHING_SHOWS_ARMOR;
-    private static final ModConfigSpec CONFIG;
-
-    static {
-        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
-        EMPTY_CLOTHING_SHOWS_ARMOR =
-                builder.translation("kitted.config.empty_clothing_shows_armor").define("emptyClothingShowsArmor", true);
-        CONFIG = builder.build();
-    }
-
     private KittedNeoForgeClient() {
     }
 
@@ -58,10 +43,7 @@ public final class KittedNeoForgeClient {
                 return state.getRenderData(EXTRAS);
             }
         };
-        container.registerConfig(ModConfig.Type.CLIENT, CONFIG);
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        modBus.addListener((ModConfigEvent.Loading event) -> readConfig(event.getConfig()));
-        modBus.addListener((ModConfigEvent.Reloading event) -> readConfig(event.getConfig()));
+        KittedConfig.register();
         modBus.addListener(KittedNeoForgeClient::addModifiers);
         modBus.addListener(KittedNeoForgeClient::addLayers);
 
@@ -72,10 +54,6 @@ public final class KittedNeoForgeClient {
         NeoForge.EVENT_BUS.addListener(KittedNeoForgeClient::onPressed);
         NeoForge.EVENT_BUS.addListener(KittedNeoForgeClient::onReleased);
         NeoForge.EVENT_BUS.addListener(KittedNeoForgeClient::onScrolled);
-    }
-
-    private static void readConfig(ModConfig config) {
-        if (config.getSpec() == CONFIG) ClientSettings.emptyClothingShowsArmor = EMPTY_CLOTHING_SHOWS_ARMOR.get();
     }
 
     // ---- the popover, on the vanilla inventory screen ----

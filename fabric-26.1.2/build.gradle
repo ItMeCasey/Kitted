@@ -138,3 +138,26 @@ if (project.hasProperty('devTools')) {
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     doFirst { delete layout.projectDirectory.dir('run/world') }
 }
+
+// Recipe viewers, all optional. Compiled against always; -PdevMods=jei|rei|emi puts one into the dev client where it is set up.
+repositories {
+    def mirrorUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def mirrorPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (mirrorUser && mirrorPass) {
+        maven {
+            name = 'ItMeCasey viewer mirror'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = mirrorUser; password = mirrorPass }
+            content { includeGroup 'curse.maven' }
+        }
+    }
+    maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+dependencies {
+    compileOnly "curse.maven:roughly-enough-items-310111:8271476"
+    compileOnly "me.shedaniel.cloth:basic-math:0.6.1"
+    compileOnly "curse.maven:architectury-api-419699:9793488"
+    if (project.findProperty('devMods') == 'jei') runtimeOnly("mezz.jei:jei-26.1.2-fabric:29.54.0.123") { transitive = false }
+}
+sourceSets.main.java.srcDir '../version-26/src/rei-fabric/java'

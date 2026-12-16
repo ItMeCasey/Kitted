@@ -175,3 +175,10 @@ tasks.withType(Test).configureEach {
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     doFirst { delete layout.projectDirectory.dir('run/world') }
 }
+
+dependencies {
+    compileOnly "curse.maven:emi-580555:8081408"
+    if (devMods.contains('emi')) localRuntime "curse.maven:emi-580555:8081408"
+    if (devMods.contains('jei')) localRuntime "mezz.jei:jei-1.21.1-neoforge:19.76.1.484"
+}
+sourceSets.main.java.srcDir '../version-1.21.1/src/emi/java'

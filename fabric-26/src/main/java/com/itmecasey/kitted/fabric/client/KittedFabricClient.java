@@ -1,6 +1,6 @@
 package com.itmecasey.kitted.fabric.client;
 
-import com.itmecasey.kitted.client.ClientSettings;
+import com.itmecasey.kitted.client.KittedConfig;
 import com.itmecasey.kitted.client.KittedLayer;
 import com.itmecasey.kitted.client.KittedRenderData;
 import com.itmecasey.kitted.client.popover.Popover;
@@ -8,7 +8,6 @@ import com.itmecasey.kitted.client.KittedStateHolder;
 import com.itmecasey.kitted.net.KittedNet;
 import com.itmecasey.kitted.plugin.PluginLoader;
 import com.itmecasey.kitted.saved.ClientEquipment;
-import com.itmecasey.barelycore.api.config.BarelyCoreConfigs;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
@@ -25,7 +24,7 @@ public final class KittedFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         PluginLoader.loadClient();
-        registerConfig();
+        KittedConfig.register();
 
         // The mixin gives the render state a place for what Kitted adds.
         KittedRenderData.access = new KittedRenderData.Access() {
@@ -78,13 +77,5 @@ public final class KittedFabricClient implements ClientModInitializer {
         });
     }
 
-    /** The one client setting, through Barely Core's config so that it looks the same on every loader. */
-    private static void registerConfig() {
-        var builder = BarelyCoreConfigs.builder("kitted", BarelyCoreConfigs.Side.CLIENT, "kitted-client");
-        var emptyClothingShowsArmor = builder.translation("kitted.config.empty_clothing_shows_armor")
-                .define("emptyClothingShowsArmor", true);
-        builder.onChange(() -> ClientSettings.emptyClothingShowsArmor = emptyClothingShowsArmor.get());
-        builder.register();
-        ClientSettings.emptyClothingShowsArmor = emptyClothingShowsArmor.get();
-    }
+
 }

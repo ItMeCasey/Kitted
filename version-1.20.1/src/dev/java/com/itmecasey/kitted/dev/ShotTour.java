@@ -105,6 +105,10 @@ public final class ShotTour {
         then(10, () -> shot(mc, "1_vanilla_inventory"));
 
         then(10, () -> click(mc, popover().glyphCenter()));
+        if (System.getenv("KITTED_VIEWER") != null) {
+            Popover.areasAsked = false;
+            then(40, () -> check("the recipe viewer asks for the popover's area", Popover.areasAsked));
+        }
         then(1, () -> check("the popover is on the left of the inventory, with a gap", Popover.extraAreas().stream()
                 .allMatch(area -> area.left() >= 0 && area.left() + area.width() <= screen(mc).leftPos - 2)
                 && !Popover.extraAreas().isEmpty()));

@@ -48,7 +48,8 @@ def main():
     env = "KITTED_PLAYTEST" if args.playtest else "KITTED_SHOTS"
     done = "PLAYTEST DONE" if args.playtest else DONE
     prefix = "PLAYTEST" if args.playtest else "KITTED-SHOTS"
-    command = f'cd /d "{folder}" && set "{env}=1"&& {gradle} runClient --no-daemon -PdevTools{mods}'
+    viewer = 'set "KITTED_VIEWER=1"&& ' if args.mods else ""
+    command = f'cd /d "{folder}" && {viewer}set "{env}=1"&& {gradle} runClient --no-daemon -PdevTools{mods}'
     state = LOG.with_suffix(".json")
     state.unlink(missing_ok=True)
     launcher = subprocess.Popen(["powershell", "-NoProfile", "-File", ISOLATED, "-Run", "-Desktop", DESKTOP, "-WorkDir", str(ROOT),

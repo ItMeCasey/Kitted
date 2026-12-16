@@ -9,7 +9,9 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.itmecasey.kitted.fabric.KittedFabric"],
-    "client": ["com.itmecasey.kitted.fabric.client.KittedFabricClient"]
+    "client": ["com.itmecasey.kitted.fabric.client.KittedFabricClient"],
+    "jei_mod_plugin": ["com.itmecasey.kitted.compat.jei.KittedJeiPlugin"],
+    "rei_client": ["com.itmecasey.kitted.compat.rei.KittedReiPlugin"]
   },
   "mixins": ["kitted.mixins.json"],
   "accessWidener": "kitted.accesswidener",

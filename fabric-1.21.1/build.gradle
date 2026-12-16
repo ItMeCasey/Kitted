@@ -146,3 +146,30 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 tasks.withType(JavaExec).configureEach {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
+
+// Recipe viewers, all optional. Compiled against always; -PdevMods=jei|rei|emi puts one into the dev client where it is set up.
+repositories {
+    def mirrorUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def mirrorPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (mirrorUser && mirrorPass) {
+        maven {
+            name = 'ItMeCasey viewer mirror'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = mirrorUser; password = mirrorPass }
+            content { includeGroup 'curse.maven' }
+        }
+    }
+    maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+dependencies {
+    modCompileOnly("curse.maven:roughly-enough-items-310111:6199139") { transitive = false }
+    compileOnly "me.shedaniel.cloth:basic-math:0.6.1"
+    modCompileOnly("curse.maven:architectury-api-419699:9608862") { transitive = false }
+    modCompileOnly("curse.maven:emi-580555:8081407") { transitive = false }
+    def viewer = project.findProperty('devMods')
+    if (viewer == 'emi') modLocalRuntime("curse.maven:emi-580555:8081407") { transitive = false }
+    if (viewer == 'jei') modLocalRuntime("mezz.jei:jei-1.21.1-fabric:19.76.1.484") { transitive = false }
+}
+sourceSets.main.java.srcDir '../version-1.21.1/src/rei-fabric/java'
+sourceSets.main.java.srcDir '../version-1.21.1/src/emi/java'

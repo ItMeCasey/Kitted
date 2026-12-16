@@ -202,8 +202,12 @@ public final class Popover {
         return (accessoryPlaces() + columns - 1) / columns;
     }
 
+    /** Set once a recipe viewer has asked what to keep clear; the client test reads it. */
+    public static volatile boolean areasAsked;
+
     /** Rectangles the popover covers, for recipe viewers to keep clear. */
     public static List<ScreenRectangle> extraAreas() {
+        areasAsked = true;
         if (current == null || !current.open) return List.of();
         return List.of(new ScreenRectangle(current.left, current.top, current.width(), HEIGHT));
     }

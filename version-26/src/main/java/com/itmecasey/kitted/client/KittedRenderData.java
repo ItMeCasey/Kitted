@@ -77,7 +77,7 @@ public final class KittedRenderData {
         ItemStack wings = null;
         for (BodyPart part : BodyPart.values()) {
             ItemStack clothing = inventory.get(Identifier.parse(part.clothingSlotId()), 0);
-            Shown shown = Shown.of(VisualModeMask.get(mask, part), !clothing.isEmpty(), ClientSettings.emptyClothingShowsArmor);
+            Shown shown = Shown.of(VisualModeMask.get(mask, part), !clothing.isEmpty(), ClientSettings.emptyClothingShowsArmor.getAsBoolean());
             if (shown == Shown.ARMOR) continue;
             ItemStack stack = shown == Shown.CLOTHING ? clothing : ItemStack.EMPTY;
             switch (part) {
