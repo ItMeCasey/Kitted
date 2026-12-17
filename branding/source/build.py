@@ -32,8 +32,7 @@ const ASSETS = {
     r.append(iconImg(104));
     r.append(el("div", {style: "display:flex;flex-direction:column;align-items:flex-start;gap:11px;flex:1"},
       half(pixelText("Kitted", 11)),
-      el("div", {class: "tag", style: "font-size:16px"}, "Clothing and accessory slots. ", el("b", {}, "You choose what shows.")),
-      pills(["Fabric + Forge + NeoForge", "1.20.1 to 26.3", "Slot API"], 11)));
+      el("div", {class: "tag", style: "font-size:21px"}, "Clothing and accessory slots.", el("br"), el("b", {}, "You choose what shows."))));
   }],
   social: [1280, 640, (r) => {
     r.style.cssText += "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center";
