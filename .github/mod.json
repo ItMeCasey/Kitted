@@ -3,6 +3,7 @@
   "name": "Kitted",
   "curseforge": {
     "project_id": 1878932,
+    "also_loaders": {"forge-1.20.1": ["neoforge"]},
     "requires": [
       "barely-core"
     ],
