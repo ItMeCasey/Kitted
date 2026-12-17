@@ -1,5 +1,7 @@
 ![Kitted](https://raw.githubusercontent.com/ItMeCasey/Kitted/main/branding/banners/banner.png)
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/XWuJDrFDYs) [![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/kitted/)
+
 **Clothing and accessory slots for your inventory, and you choose what your character shows.**
 
 Kitted leaves the inventory screen as it is. A small glyph on the player view opens a popover beside it with a clothing
