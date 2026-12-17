@@ -22,7 +22,7 @@ config="kitted.mixins.json"
 [[dependencies.${mod_id}]]
     modId="barelycore"
     type="required"
-    versionRange="[2026.12.6,)"
+    versionRange="[2026.12.8,)"
     ordering="AFTER"
     side="BOTH"
 
