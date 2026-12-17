@@ -1,0 +1,38 @@
+folder: Kitted
+name: Kitted
+discord: https://discord.gg/XWuJDrFDYs
+summary: Clothing and accessory slots for your inventory. Keep your armor on and choose what your character shows.
+intro: A small button on the player view opens your clothing and accessory slots beside the inventory. Armor keeps working as it always
+  has.
+sections:
+- header: features
+  title: Features
+  text: '- **Clothing:** hat, shirt, pants and shoes, drawn instead of your armor when you choose.
+
+    - **Per body part:** show armor, clothing or nothing.
+
+    - **Accessory slots:** ring, neck, back, belt, wrist, charm and cape, plus any that mods and datapacks add.
+
+    - **Elytra** stay visible.'
+- header: compat
+  title: Compatibility
+  text: '- Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core)
+
+    - Gravestone mods collect worn items with the rest
+
+    - JEI, REI, EMI and BEI
+
+    - ModJS and KubeJS scripting'
+faq:
+- - Why do I see no accessory slots?
+  - A slot appears once a mod or datapack provides an item for it.
+- - Does clothing protect me?
+  - No. Only armor does.
+- - Can I use it in my modpack?
+  - Yes.
+series: ItMeCasey
+related:
+- OrangePeel
+- SMWTI
+- BEI
+wiki: https://itmecasey.com/wiki/kitted/

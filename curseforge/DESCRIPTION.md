@@ -1,43 +1,24 @@
 ![Kitted](https://raw.githubusercontent.com/ItMeCasey/Kitted/main/branding/banners/banner.png)
 
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/XWuJDrFDYs) [![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/kitted/)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/XWuJDrFDYs) [![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/kitted/) [![GitHub](https://img.shields.io/badge/GitHub-Source-181717?logo=github&logoColor=white)](https://github.com/ItMeCasey/Kitted)
 
-**Clothing and accessory slots for your inventory, and you choose what your character shows.**
+**Clothing and accessory slots for your inventory. Keep your armor on and choose what your character shows.**
 
-Kitted leaves the inventory screen as it is. A small glyph on the player view opens a popover beside it with a clothing
-slot for each armor slot, a button per body part that switches it between showing armor, clothing or nothing, and your
-accessory slots. Armor keeps working as it always has.
-
-[Wiki](https://itmecasey.com/wiki/kitted/) | [Source](https://github.com/ItMeCasey/Kitted) | [Issues](https://github.com/ItMeCasey/Kitted/issues)
-
-![The Kitted popover beside the inventory](https://raw.githubusercontent.com/ItMeCasey/Kitted/main/branding/banners/features.png)
+A small button on the player view opens your clothing and accessory slots beside the inventory. Armor keeps working as it always has.
 
 ![Features](https://raw.githubusercontent.com/ItMeCasey/Kitted/main/branding/banners/h_features.png)
 
 - **Clothing:** hat, shirt, pants and shoes, drawn instead of your armor when you choose.
-- **Visual switching:** per body part, or all at once with one button.
-- **Accessories:** ring, neck, back, belt, wrist, charm and cape slots, plus any that mods and datapacks add.
-- **Elytra:** wings stay visible when the chest shows clothing or nothing.
-- **Gravestones:** worn items are in the death drops, so gravestone mods collect them with the rest.
-
-![Armor, clothing or nothing, per body part](https://raw.githubusercontent.com/ItMeCasey/Kitted/main/branding/banners/looks.png)
-
-![For pack and mod makers](https://raw.githubusercontent.com/ItMeCasey/Kitted/main/branding/banners/h_makers.png)
-
-Slots are datapack files and item tags, with no code needed. A Java API adds behavior, attribute bonuses and 3D models.
-ModJS and KubeJS scripts can read and change what is equipped.
-
-Which items count as clothing or accessories is decided by mods and packs through item tags.
-
-![Settings](https://raw.githubusercontent.com/ItMeCasey/Kitted/main/branding/banners/h_settings.png)
-
-- Empty clothing slot shows armor (on).
+- **Per body part:** show armor, clothing or nothing.
+- **Accessory slots:** ring, neck, back, belt, wrist, charm and cape, plus any that mods and datapacks add.
+- **Elytra** stay visible.
 
 ![Compatibility](https://raw.githubusercontent.com/ItMeCasey/Kitted/main/branding/banners/h_compat.png)
 
-- Fabric, Forge and NeoForge for Minecraft 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3. NeoForge 1.20.1 uses the Forge 1.20.1 file.
-- Requires Barely Core.
-- Works with ModJS, KubeJS, JEI, REI, EMI and BEI, where each has a build for your loader and version.
+- Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core)
+- Gravestone mods collect worn items with the rest
+- JEI, REI, EMI and BEI
+- ModJS and KubeJS scripting
 
 ![FAQ](https://raw.githubusercontent.com/ItMeCasey/Kitted/main/branding/banners/h_faq.png)
 
@@ -45,8 +26,8 @@ Which items count as clothing or accessories is decided by mods and packs throug
 
 **Does clothing protect me?** No. Only armor does.
 
-**Does it change the inventory screen?** No. It adds a glyph to it and a popover beside it.
+**Can I use it in my modpack?** Yes.
 
----
+![More ItMeCasey mods](https://raw.githubusercontent.com/ItMeCasey/Kitted/main/branding/banners/h_more.png)
 
-[Source and issues on GitHub](https://github.com/ItMeCasey/Kitted)
+<a href="https://www.curseforge.com/minecraft/mc-mods/orangepeel"><img src="https://raw.githubusercontent.com/ItMeCasey/OrangePeel/main/branding/thumbnail/thumbnail.png" alt="OrangePeel" width="230"></a>&nbsp;&nbsp;&nbsp;<a href="https://www.curseforge.com/minecraft/mc-mods/smwti"><img src="https://raw.githubusercontent.com/ItMeCasey/SMWTI/main/branding/thumbnail/thumbnail.png" alt="Show Me What This Is (SMWTI)" width="230"></a>&nbsp;&nbsp;&nbsp;<a href="https://www.curseforge.com/minecraft/mc-mods/bei"><img src="https://raw.githubusercontent.com/ItMeCasey/BEI/main/branding/thumbnail/thumbnail.png" alt="Barely Enough Items (BEI)" width="230"></a>
