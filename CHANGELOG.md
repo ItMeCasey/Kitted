@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.2
+
+- Requires Barely Core 2026.12.8.
+
 ## 2026.12.1
 
 - A popover on the vanilla inventory screen, opened from a glyph on the player view: clothing slots, a button per body part
