@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: No GitHub account? Report on Discord
+    url: https://discord.gg/XWuJDrFDYs
+    about: Post it in the mod's Discord channels instead.
   - name: For mod and pack makers
     url: https://github.com/ItMeCasey/Kitted/blob/main/docs/api.md
     about: Slot files, item tags and the Java API. Read this first if a slot or an item does not show up.

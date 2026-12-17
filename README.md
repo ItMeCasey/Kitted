@@ -1,5 +1,7 @@
 # Kitted
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/XWuJDrFDYs)
+
 A Minecraft mod that adds clothing and accessory slots to the player inventory, and a choice of what the character shows:
 armor, clothing or nothing. The vanilla inventory screen stays as it is; a small glyph on the player view opens a popover
 beside it.
