@@ -1,6 +1,10 @@
 {
   "id": "kitted",
   "name": "Kitted",
+  "tasks": [
+    "build",
+    "apiJar"
+  ],
   "curseforge": {
     "project_id": 1878932,
     "also_loaders": {"forge-1.20.1": ["neoforge"]},
@@ -12,6 +16,10 @@
         "fabric-api"
       ]
     }
+  },
+  "maven_api": {
+    "artifact": "kitted-api",
+    "package": "com/itmecasey/kitted/api/"
   },
   "selftest": {
     "task": "runGameTestServer",
