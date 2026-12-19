@@ -1,0 +1,8 @@
+{
+  "menus": [
+    {
+      "match": "net.minecraft.world.inventory.InventoryMenu",
+      "show": ["player"]
+    }
+  ]
+}
