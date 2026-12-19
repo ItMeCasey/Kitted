@@ -95,8 +95,17 @@ processResources {
     var values = [version: mod_version, minecraft: minecraft_version, mod_name: mod_name, mod_license: mod_license,
                   mod_authors: mod_authors, mod_description: mod_description]
     inputs.properties values
+    inputs.property('devTools', project.hasProperty('devTools'))
     filesMatching('fabric.mod.json') {
         expand values
+    }
+    if (project.hasProperty('devTools')) {
+        doLast {
+            def f = new File(destinationDir, 'fabric.mod.json')
+            def json = new groovy.json.JsonSlurper().parse(f)
+            json.entrypoints['fabric-gametest'] = ['com.itmecasey.kitted.fabric.dev.PlaceholderTest']
+            f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+        }
     }
 }
 
