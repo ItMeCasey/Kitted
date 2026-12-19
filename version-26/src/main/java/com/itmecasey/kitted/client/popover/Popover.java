@@ -253,6 +253,10 @@ public final class Popover {
             Panels.slot(canvas, x - 1, y - 1);
             if (!slot.hasItem()) emptyIcon(graphics, canvas, view, x, y);
         }
+        Minecraft mc = Minecraft.getInstance();
+        int mouseX = (int) (mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / Math.max(1, mc.getWindow().getScreenWidth()));
+        int mouseY = (int) (mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / Math.max(1, mc.getWindow().getScreenHeight()));
+        extractTooltip(graphics, mouseX, mouseY);
     }
 
     private void emptyIcon(GuiGraphicsExtractor graphics, Canvas canvas, EquipmentSlotView view, int x, int y) {
