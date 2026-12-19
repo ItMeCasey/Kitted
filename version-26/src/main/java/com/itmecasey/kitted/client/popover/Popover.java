@@ -23,7 +23,13 @@ import com.itmecasey.kitted.storage.KittedInventory;
 import com.itmecasey.kitted.visual.BodyPart;
 import com.itmecasey.kitted.visual.VisualMode;
 import com.itmecasey.kitted.visual.VisualModeMask;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -278,11 +284,40 @@ public final class Popover {
         });
     }
 
-    /** After the screen: the name of an empty place under the mouse. */
+    /** After the screen: the name of an empty place under the mouse, plus matching items in the player's inventory. */
     public void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (!open || !(slotAt(mouseX, mouseY) instanceof EquipmentSlotView view) || view.hasItem()
                 || !screen.getMenu().getCarried().isEmpty() || view.place() == null) return;
-        graphics.setTooltipForNextFrame(SlotNames.of(view.place().slotId()), mouseX, mouseY);
+        Component slotName = SlotNames.of(view.place().slotId());
+        var player = Minecraft.getInstance().player;
+        if (player == null) {
+            Canvas.of(graphics).tooltip(List.of(slotName), mouseX, mouseY);
+            return;
+        }
+        Inventory inv = player.getInventory();
+        Map<Item, Component> matches = new LinkedHashMap<>();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (!stack.isEmpty() && view.mayPlace(stack)) {
+                matches.putIfAbsent(stack.getItem(), stack.getHoverName());
+            }
+        }
+        if (matches.isEmpty()) {
+            Canvas.of(graphics).tooltip(List.of(slotName), mouseX, mouseY);
+            return;
+        }
+        List<Component> lines = new ArrayList<>();
+        lines.add(slotName);
+        int shown = 0;
+        for (Component name : matches.values()) {
+            if (shown >= 5) {
+                lines.add(Component.literal("+" + (matches.size() - shown) + " more").withStyle(ChatFormatting.DARK_GRAY));
+                break;
+            }
+            lines.add(Component.literal("• ").append(name).withStyle(ChatFormatting.GRAY));
+            shown++;
+        }
+        Canvas.of(graphics).tooltip(lines, mouseX, mouseY);
     }
 
     // ---- input ----
