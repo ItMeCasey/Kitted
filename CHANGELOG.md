@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.7 (neoforge-1.21.1, neoforge-26.1.2, neoforge-26.2, neoforge-26.3)
+
+- Fixed: the mod logged a mixin configuration error at startup.
+
 ## 2026.12.2
 
 - Requires Barely Core 2026.12.8.
