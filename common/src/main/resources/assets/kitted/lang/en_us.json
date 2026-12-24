@@ -16,5 +16,16 @@
   "kitted.slot.kitted.belt": "Belt",
   "kitted.slot.kitted.wrist": "Wrist",
   "kitted.slot.kitted.charm": "Charm",
-  "kitted.slot.kitted.cape": "Cape"
+  "kitted.slot.kitted.cape": "Cape",
+  "tag.item.kitted.slots.clothing_head": "Hat",
+  "tag.item.kitted.slots.clothing_chest": "Shirt",
+  "tag.item.kitted.slots.clothing_legs": "Pants",
+  "tag.item.kitted.slots.clothing_feet": "Shoes",
+  "tag.item.kitted.slots.ring": "Ring",
+  "tag.item.kitted.slots.neck": "Neck",
+  "tag.item.kitted.slots.back": "Back",
+  "tag.item.kitted.slots.belt": "Belt",
+  "tag.item.kitted.slots.wrist": "Wrist",
+  "tag.item.kitted.slots.charm": "Charm",
+  "tag.item.kitted.slots.cape": "Cape"
 }
