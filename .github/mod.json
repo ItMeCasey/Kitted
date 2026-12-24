@@ -7,7 +7,11 @@
   ],
   "curseforge": {
     "project_id": 1878932,
-    "also_loaders": {"forge-1.20.1": ["neoforge"]},
+    "also_loaders": {
+      "forge-1.20.1": [
+        "neoforge"
+      ]
+    },
     "requires": [
       "barely-core"
     ],
@@ -25,6 +29,22 @@
     "task": "runGameTestServer",
     "args": [
       "-PdevTools"
+    ]
+  },
+  "log_gate": {
+    "expected": [
+      {
+        "match": "^Could not load accessory plugin unknown[\\s\\S]*com\\.itmecasey\\.kitted\\.dev\\.MissingPlugin",
+        "reason": "the self test lists a plugin that does not exist, to prove the others still load"
+      },
+      {
+        "match": "broken on purpose \\(self test\\)",
+        "reason": "the self test throws this to prove one broken plugin or script does not stop the rest"
+      },
+      {
+        "match": "^Kitted has no script event 'nothing'",
+        "reason": "the self test asks for an event that does not exist"
+      }
     ]
   }
 }
