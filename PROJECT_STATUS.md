@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-16
+Updated: 2026-12-24
 Summary: Code is finished on all 14 loader and version builds and passes server, client and play-session tests on each; 2026.12.2 is released as a beta and waits for CurseForge approval.
 Spend: none
 
@@ -43,3 +43,10 @@ Spend: none
 - [x] Command Center entry (w:1)
 - [x] Forge 26.2 build: storage in saved data, channel, mixins, tests (w:4)
 - [x] All other loader and version builds, including Fabric (w:5)
+
+## 2026.12.7 checks (6 builds)
+- [x] NeoForge: mixin configuration error at startup fixed (w:2)
+- [x] Code review by an independent reviewer, findings fixed (w:1)
+- [x] Jar check and server start with the log read, on 6 builds (w:1)
+- [ ] Client start and joining a server with the log read, on 6 builds (w:2)
+- [ ] Released as 2026.12.7 (w:1)
