@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-24
+Updated: 2026-12-25
 Summary: Code is finished on all 14 loader and version builds and passes server, client and play-session tests on each; 2026.12.2 is released as a beta and waits for CurseForge approval.
 Spend: none
 
@@ -49,4 +49,4 @@ Spend: none
 - [x] Code review by an independent reviewer, findings fixed (w:1)
 - [x] Jar check and server start with the log read, on 6 builds (w:1)
 - [x] Client start and joining a server with the log read, on 6 builds (w:2)
-- [ ] Released as 2026.12.7 (w:1)
+- [x] Released as 2026.12.7 (w:1)
