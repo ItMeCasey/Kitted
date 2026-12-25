@@ -48,5 +48,5 @@ Spend: none
 - [x] NeoForge: mixin configuration error at startup fixed (w:2)
 - [x] Code review by an independent reviewer, findings fixed (w:1)
 - [x] Jar check and server start with the log read, on 6 builds (w:1)
-- [ ] Client start and joining a server with the log read, on 6 builds (w:2)
+- [x] Client start and joining a server with the log read, on 6 builds (w:2)
 - [ ] Released as 2026.12.7 (w:1)
