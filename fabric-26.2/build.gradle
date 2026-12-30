@@ -161,3 +161,10 @@ dependencies {
     if (project.findProperty('devMods') == 'jei') runtimeOnly("mezz.jei:jei-26.2-fabric:30.48.0.244") { transitive = false }
 }
 sourceSets.main.java.srcDir '../version-26/src/rei-fabric/java'
+
+java {
+    withSourcesJar()
+}
+tasks.matching { it.name == 'sourcesJar' }.configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

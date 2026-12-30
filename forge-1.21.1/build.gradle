@@ -140,3 +140,10 @@ if (project.hasProperty('devTools')) {
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     doFirst { delete layout.projectDirectory.dir('run/world') }
 }
+
+java {
+    withSourcesJar()
+}
+tasks.matching { it.name == 'sourcesJar' }.configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

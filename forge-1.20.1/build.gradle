@@ -183,3 +183,10 @@ if (project.hasProperty('modjsJar')) {
     }
     dependencies { runtimeOnly fg.deobf('local:modjs:1') }
 }
+
+java {
+    withSourcesJar()
+}
+tasks.matching { it.name == 'sourcesJar' }.configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
